@@ -1,58 +1,186 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MandaPrinting
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Informasi Pemesanan dan Estimasi Harga Percetakan Online berbasis web untuk **Manda Printing**. Aplikasi ini dirancang untuk memusatkan katalog produk digital, menyediakan kalkulator estimasi harga otomatis berdasarkan dimensi cetak, memfasilitasi formulir pemesanan terstruktur beserta unggah berkas desain, memberikan panduan standar file cetak, serta menyediakan dashboard admin untuk pengelolaan transaksi dan produk.
 
-## About Laravel
+## Arsitektur & Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Aplikasi dibangun dengan pendekatan **Monolith Modular** agar pengembangan, pengujian, dan pemeliharaan oleh tim tetap efisien tanpa kompleksitas orkestrasi layanan terpisah.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Lapisan | Teknologi | Keterangan | 
+| :--- | :--- | :--- | 
+| **Backend Framework** | Laravel 13 | Menggunakan driver bawaan `DB_CONNECTION=mariadb` dan facade `Storage` untuk manajemen foto katalog serta berkas desain pelanggan. | 
+| **Runtime Bahasa** | PHP 8.5 | *Constraint* versi di `composer.json` diatur ke `^8.3` demi kompatibilitas lintas perangkat anggota tim dan peladen produksi. | 
+| **Frontend & UI** | Blade, Tailwind CSS, Alpine.js, Pines UI | Komponen UI ringan berbasis *copy-paste* tanpa *vendor lock-in*, serta Alpine.js untuk kalkulasi estimasi harga instan di peramban. | 
+| **Basis Data** | MariaDB (11.8 LTS / 12.x) | Menggunakan tipe data `DECIMAL` untuk presisi ukuran cetak (cm/m) dan perhitungan tarif Rupiah. | 
+| **Automated Testing** | Pest | Menjalankan seluruh skenario *Unit Testing* dan *Feature Testing* menggunakan basis data **SQLite in-memory**. | 
+| **Bundler & Package Manager** | Composer, pnpm (atau npm), Vite | Manajemen dependensi PHP & JavaScript serta kompilasi aset dengan *hot-reload*. | 
+| **Local Development** | Mode Hybrid | PHP, Composer, dan bundler berjalan *native*; MariaDB berjalan terisolasi via **Rootless Podman** atau **Docker** (batas memori `512m`). | 
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Prasyarat Sistem (Local Development)
 
-## Learning Laravel
+Pastikan perangkat pengembangan telah memenuhi kebutuhan berikut sebelum memulai instalasi:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **PHP 8.3+** (disarankan PHP 8.5) dengan ekstensi aktif: `pdo_mysql`, `mysqli`, `pdo_sqlite`, `sqlite3`, `gd`, `mbstring`, `fileinfo`, `iconv`, `intl`.
+2. **Composer** versi terbaru.
+3. **Node.js LTS** beserta **pnpm** atau **npm**.
+4. **Podman** (beserta `podman-compose` dalam mode *rootless*) **atau Docker** (Docker Desktop / Docker Engine dengan plugin Compose).
+5. **Git** untuk manajemen kontrol versi.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Panduan Instalasi Lokal (Mode Hybrid)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Kloning Repositori
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <url-repositori-github> mandaprinting
+cd mandaprinting
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Instalasi Dependensi Backend & Frontend
 
-## Contributing
+Pasang seluruh paket PHP dengan Composer dan paket JavaScript menggunakan **pnpm** (atau **npm**):
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Dependensi Backend (PHP)
+composer install
 
-## Code of Conduct
+# Dependensi Frontend (Pilih salah satu)
+pnpm install
+# atau menggunakan npm:
+npm install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Konfigurasi Environment
 
-## Security Vulnerabilities
+Salin berkas contoh konfigurasi lingkungan dan buat *application key*:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## License
+Sesuaikan pengaturan koneksi basis data pada berkas `.env` agar terhubung ke kontainer MariaDB:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```env
+APP_NAME=MandaPrinting
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mariadb
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=mandaprinting
+DB_USERNAME=manda_user
+DB_PASSWORD=mandapassword
+```
+
+### 4. Menjalankan Kontainer Basis Data (Podman atau Docker)
+
+Pastikan berkas `compose.yaml` sudah tersedia di direktori utama proyek, lalu jalankan layanan MariaDB di latar belakang sesuai *container engine* yang digunakan:
+
+```bash
+# Menggunakan Rootless Podman:
+podman compose up -d
+podman ps
+
+# Alternatif menggunakan Docker:
+docker compose up -d
+docker ps
+```
+
+> **Catatan:** Berkas `compose.yaml` telah dikonfigurasi agar kompatibel penuh baik untuk Podman maupun Docker dengan pembatasan memori kontainer sebesar `512m`.
+
+### 5. Migrasi Basis Data & Storage Link
+
+Jalankan skema migrasi tabel, *seeder* awal (akun admin dan data produk contoh), serta tautan simbolik penyimpanan publik:
+
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
+
+### 6. Menjalankan Server Pengembangan
+
+Buka dua terminal terpisah untuk menjalankan *server* Laravel dan *bundler* Vite:
+
+```bash
+# Terminal 1: Menjalankan aplikasi Laravel
+php artisan serve
+```
+
+```bash
+# Terminal 2: Menjalankan Vite (Pilih sesuai package manager yang digunakan)
+pnpm dev
+# atau menggunakan npm:
+npm run dev
+```
+
+Aplikasi kini dapat diakses melalui peramban di alamat `http://127.0.0.1:8000`.
+
+Untuk menghentikan kontainer basis data setelah selesai bekerja:
+
+```bash
+# Podman:
+podman compose down
+
+# Docker:
+docker compose down
+```
+
+## Pengujian Otomatis (Automated Testing)
+
+Proyek ini menggunakan **Pest** untuk pengujian otomatis. Konfigurasi di `phpunit.xml` telah diarahkan ke basis data **SQLite in-memory** sehingga pengujian berjalan cepat dan terisolasi tanpa memengaruhi data pada kontainer MariaDB.
+
+Untuk menjalankan seluruh rangkaian pengujian:
+
+```bash
+./vendor/bin/pest
+```
+
+Atau menggunakan perintah Artisan:
+
+```bash
+php artisan test
+```
+
+## Alur Kerja Git (Configuration Management)
+
+Tim menerapkan struktur percabangan (*branching*) sebagai berikut:
+
+* `main`: Kode stabil siap rilis yang diperbarui pada akhir setiap *sprint* (ditandai dengan *tag* versi seperti `v0.1`, `v0.2`, `v1.0`).
+* `develop`: Cabang integrasi utama selama masa pengembangan *sprint*.
+* `feature/*`: Cabang pengerjaan fitur spesifik (contoh: `feature/kalkulator-harga`, `feature/form-pesanan`).
+
+**Aturan Kontribusi:**
+
+1. Buat *branch* baru dari `develop` sebelum mulai mengerjakan fitur atau perbaikan.
+2. Pastikan seluruh pengujian `./vendor/bin/pest` lulus sebelum melakukan *push*.
+3. Ajukan *Pull Request* ke cabang `develop` untuk ditinjau oleh anggota tim lain sebelum digabungkan (*merge*).
+
+## Spesifikasi Target Produksi
+
+Untuk kebutuhan *deployment* pada layanan Shared Hosting maupun Cloud Hosting (cPanel, DirectAdmin, atau hPanel), pastikan lingkungan peladen memenuhi kriteria minimal berikut:
+
+* **Runtime:** PHP 8.3 atau lebih baru dengan ekstensi `pdo_mysql`, `mbstring`, `fileinfo`, dan `gd`.
+* **Basis Data:** MariaDB 10.6+ / 11.8 LTS.
+* **Konfigurasi Unggah Berkas (`php.ini`):**
+
+  ```ini
+  upload_max_filesize = 20M
+  post_max_size = 25M
+  ```
+
+* **Keamanan:** Sertifikat SSL aktif (HTTPS) serta pencadangan basis data berkala.
+
+## Tim Pengembang (Kelompok 3 — Black Pepper)
+
+Proyek Tugas Mata Kuliah Rekayasa Perangkat Lunak (RPL) — Program Studi Teknik Informatika, STT Terpadu Nurul Fikri:
+
+* **Muhammad Fahri Al Fatah** (`0110225174`) — *Product Owner*
+* **Ryuzan Zachry Maliq** (`0110225082`) — *Scrum Master*
+* **Syifa Sakinah Sofyan** (`0110225039`) — *Media Kreatif*
+* **Muhammad Dhaffa AlFatier** (`0110225034`) — *Media Kreatif*
+* **Novita** (`0110225047`) — *Developer*
+* **Syech Abu** (`0110225104`) — *Developer*
+* **Muhammad A'qib Hadziq** (`0110225151`) — *Developer*
+* **Muhammad Ulwan Luthfi Jawad** (`0110225097`) — *Developer*
