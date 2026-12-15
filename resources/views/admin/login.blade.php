@@ -81,9 +81,11 @@
                 </button>
             </form>
 
-            <div class="mt-5 rounded-lg bg-canvas border border-border-subtle px-3.5 py-2.5 text-xs text-navy-600 text-center">
-                Akses prototipe demo: <span class="font-mono font-semibold text-navy-900">admin</span> / <span class="font-mono font-semibold text-navy-900">mandaprinting123</span>
-            </div>
+            @if (app()->environment('local'))
+                <div class="mt-5 rounded-lg bg-canvas border border-border-subtle px-3.5 py-2.5 text-xs text-navy-600 text-center">
+                    Akun bawaan seeder lokal: <span class="font-mono font-semibold text-navy-900">admin</span> / <span class="font-mono font-semibold text-navy-900">mandaprinting123</span>
+                </div>
+            @endif
 
             <div class="mt-4 text-center">
                 <a href="{{ route('home') }}" class="min-h-11 inline-flex items-center text-xs font-semibold text-navy-700 hover:text-pink-500 underline underline-offset-4">

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PriceType;
 use InvalidArgumentException;
 
 class PriceCalculator
@@ -25,7 +26,7 @@ class PriceCalculator
         int $quantity,
         ?float $lengthCm = null,
         ?float $widthCm = null,
-        string $pricingType = 'luas',
+        PriceType|string $pricingType = PriceType::Area,
         string $unit = 'per m²',
     ): array {
         if ($quantity < 1) {
@@ -36,7 +37,11 @@ class PriceCalculator
             throw new InvalidArgumentException('Tarif tidak boleh bernilai negatif.');
         }
 
-        if ($pricingType === 'luas') {
+        $isArea = $pricingType instanceof PriceType
+            ? $pricingType->isArea()
+            : in_array($pricingType, ['area', 'luas'], true);
+
+        if ($isArea) {
             if ($lengthCm === null || $lengthCm <= 0) {
                 throw new InvalidArgumentException('Panjang harus lebih dari 0 cm.');
             }

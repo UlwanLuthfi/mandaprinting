@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $unitWord = str_replace('per ', '', $variation['satuan']);
+        $unitWord = str_replace('per ', '', $variant->unit);
     @endphp
 
     <section class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
@@ -17,12 +17,12 @@
                 <div>
                     <h2 class="text-sm font-bold text-navy-900">Ringkasan Spesifikasi</h2>
                     <p class="mt-1.5 text-sm text-navy-900">
-                        Produk: <span class="font-bold">{{ $product['nama_produk'] }}</span>
+                        Produk: <span class="font-bold">{{ $product->product_name }}</span>
                         <span aria-hidden="true" class="mx-1.5 text-navy-600">|</span>
-                        Bahan: <span class="font-bold">{{ $variation['nama_variasi'] }}</span>
+                        Bahan: <span class="font-bold">{{ $variant->variant_name }}</span>
                     </p>
                     <p class="mt-1 text-sm text-navy-900 tabular-nums">
-                        @if ($product['jenis_harga'] === 'luas')
+                        @if ($product->price_type->isArea())
                             Ukuran: <span class="font-bold">{{ $lengthCm }} cm × {{ $widthCm }} cm</span>
                             <span aria-hidden="true" class="mx-1.5 text-navy-600">|</span>
                         @endif
@@ -32,7 +32,7 @@
                     </p>
                 </div>
                 <a
-                    href="{{ route('products.show', $product['slug']) }}#kalkulator"
+                    href="{{ route('products.show', $product->slug) }}#kalkulator"
                     class="min-h-11 px-3 inline-flex items-center text-xs font-bold text-pink-600 hover:text-pink-700 underline underline-offset-4"
                 >
                     Ubah Spesifikasi
@@ -112,9 +112,9 @@
             class="mt-6 rounded-xl border border-border-subtle bg-white p-5 sm:p-7 space-y-5"
         >
             @csrf
-            <input type="hidden" name="product_id" value="{{ $product['id'] }}">
-            <input type="hidden" name="variation_id" value="{{ $variation['id'] }}">
-            @if ($product['jenis_harga'] === 'luas')
+            <input type="hidden" name="product_id" value="{{ $product->id }}">
+            <input type="hidden" name="variation_id" value="{{ $variant->id }}">
+            @if ($product->price_type->isArea())
                 <input type="hidden" name="panjang_cm" value="{{ $lengthCm }}">
                 <input type="hidden" name="lebar_cm" value="{{ $widthCm }}">
             @endif
@@ -246,7 +246,7 @@
                 </button>
 
                 <a
-                    href="{{ route('products.show', $product['slug']) }}"
+                    href="{{ route('products.show', $product->slug) }}"
                     class="min-h-11 px-6 inline-flex items-center justify-center rounded-lg border-[1.5px] border-navy-900 bg-white hover:bg-surface-tint text-navy-900 text-sm font-semibold transition-colors"
                 >
                     Kembali

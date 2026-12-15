@@ -13,10 +13,10 @@
                 @forelse ($guides as $guide)
                     <article class="rounded-xl border border-border-subtle bg-white p-5">
                         <h2 class="text-base font-bold text-navy-900">
-                            {{ $guide['urutan'] }}. {{ $guide['judul'] }}
+                            {{ $guide->sort_order }}. {{ $guide->title }}
                         </h2>
                         <p class="mt-1.5 text-sm text-navy-600 leading-relaxed">
-                            {{ $guide['konten'] }}
+                            {{ $guide->content }}
                         </p>
                     </article>
                 @empty

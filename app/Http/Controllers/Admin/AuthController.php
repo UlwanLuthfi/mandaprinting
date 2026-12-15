@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\UiPrototypeStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class AuthController extends Controller
 {
     public function showLogin(): View|RedirectResponse
     {
-        if (session()->has(UiPrototypeStore::ADMIN_SESSION_KEY)) {
+        if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.dashboard');
         }
 
@@ -32,29 +32,21 @@ class AuthController extends Controller
             ],
         );
 
-        $expectedUsername = (string) config('services.demo_admin.username', '');
-        $expectedPassword = (string) config('services.demo_admin.password', '');
-
-        $isValid = filled($expectedUsername)
-            && filled($expectedPassword)
-            && hash_equals($expectedUsername, $credentials['username'])
-            && hash_equals($expectedPassword, $credentials['password']);
-
-        if (! $isValid) {
+        if (! Auth::guard('admin')->attempt($credentials)) {
             return back()
                 ->withInput($request->only('username'))
                 ->withErrors(['username' => 'Username atau password salah.']);
         }
 
         $request->session()->regenerate();
-        $request->session()->put(UiPrototypeStore::ADMIN_SESSION_KEY, 'Sulaiman');
 
         return redirect()->route('admin.dashboard');
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        $request->session()->forget(UiPrototypeStore::ADMIN_SESSION_KEY);
+        Auth::guard('admin')->logout();
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login')

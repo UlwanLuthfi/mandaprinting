@@ -3,21 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\UiPrototypeStore;
+use App\Models\DesignGuide;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class GuideController extends Controller
 {
-    public function __construct(
-        private readonly UiPrototypeStore $store,
-    ) {}
-
     public function index(): View
     {
         return view('admin.guides', [
-            'guides' => $this->store->guides(),
+            'guides' => DesignGuide::query()->orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }
 
@@ -26,8 +22,8 @@ class GuideController extends Controller
         $validated = $request->validate(
             [
                 'urutan' => ['required', 'integer', 'min:1'],
-                'judul' => ['required', 'string', 'max:120'],
-                'konten' => ['required', 'string', 'max:600'],
+                'judul' => ['required', 'string', 'max:150'],
+                'konten' => ['required', 'string', 'max:1000'],
             ],
             [
                 'urutan.required' => 'Nomor urut wajib diisi.',
@@ -36,23 +32,23 @@ class GuideController extends Controller
             ],
         );
 
-        $this->store->createGuide([
-            'urutan' => (int) $validated['urutan'],
-            'judul' => trim($validated['judul']),
-            'konten' => trim($validated['konten']),
+        DesignGuide::query()->create([
+            'sort_order' => (int) $validated['urutan'],
+            'title' => trim($validated['judul']),
+            'content' => trim($validated['konten']),
         ]);
 
         return redirect()->route('admin.guides.index')
             ->with('status', 'Panduan file desain baru berhasil ditambahkan.');
     }
 
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(Request $request, DesignGuide $guide): RedirectResponse
     {
         $validated = $request->validate(
             [
                 'urutan' => ['required', 'integer', 'min:1'],
-                'judul' => ['required', 'string', 'max:120'],
-                'konten' => ['required', 'string', 'max:600'],
+                'judul' => ['required', 'string', 'max:150'],
+                'konten' => ['required', 'string', 'max:1000'],
             ],
             [
                 'urutan.required' => 'Nomor urut wajib diisi.',
@@ -61,25 +57,19 @@ class GuideController extends Controller
             ],
         );
 
-        if (! $this->store->updateGuide($id, [
-            'urutan' => (int) $validated['urutan'],
-            'judul' => trim($validated['judul']),
-            'konten' => trim($validated['konten']),
-        ])) {
-            return redirect()->route('admin.guides.index')
-                ->with('error', 'Item panduan tidak ditemukan.');
-        }
+        $guide->update([
+            'sort_order' => (int) $validated['urutan'],
+            'title' => trim($validated['judul']),
+            'content' => trim($validated['konten']),
+        ]);
 
         return redirect()->route('admin.guides.index')
             ->with('status', 'Panduan file desain berhasil diperbarui.');
     }
 
-    public function destroy(int $id): RedirectResponse
+    public function destroy(DesignGuide $guide): RedirectResponse
     {
-        if (! $this->store->deleteGuide($id)) {
-            return redirect()->route('admin.guides.index')
-                ->with('error', 'Item panduan tidak ditemukan.');
-        }
+        $guide->delete();
 
         return redirect()->route('admin.guides.index')
             ->with('status', 'Item panduan berhasil dihapus.');

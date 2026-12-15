@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'Konfirmasi Pesanan '.$order['kode_pesanan'].' - Manda Printing')
+@section('title', 'Konfirmasi Pesanan '.$order->order_code.' - Manda Printing')
 
 @section('content')
     <section
@@ -8,7 +8,7 @@
             copied: false,
             async copyCode() {
                 try {
-                    await navigator.clipboard.writeText(@js($order['kode_pesanan']));
+                    await navigator.clipboard.writeText(@js($order->order_code));
                     this.copied = true;
                     setTimeout(() => { this.copied = false; }, 2500);
                 } catch (_) {
@@ -34,7 +34,7 @@
         <div class="mt-6 rounded-xl border border-pink-400 bg-pink-100 p-5 sm:p-6">
             <p class="text-xs font-semibold text-navy-700">Kode Pesanan</p>
             <p class="mt-1 font-mono text-2xl sm:text-3xl font-bold text-navy-900 tracking-wide">
-                {{ $order['kode_pesanan'] }}
+                {{ $order->order_code }}
             </p>
             <div class="mt-3 flex items-center justify-center gap-2">
                 <button
@@ -55,14 +55,14 @@
             <p class="text-navy-900 tabular-nums">
                 Estimasi harga: <span class="font-extrabold">{{ $formattedPrice }}</span>
             </p>
-            @if (!empty($order['file_desain']))
+            @if ($order->design_file_original_name !== null)
                 <p class="text-navy-700">
-                    File desain: <span class="font-semibold">{{ $order['file_desain'] }}</span>
+                    File desain: <span class="font-semibold">{{ $order->design_file_original_name }}</span>
                 </p>
             @endif
             <div class="pt-1 flex items-center gap-2">
                 <span class="text-navy-700">Status:</span>
-                <x-status-badge :status="$order['status']" />
+                <x-status-badge :status="$order->status->value" />
             </div>
         </div>
 

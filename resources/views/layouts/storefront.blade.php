@@ -93,7 +93,6 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm">
             <div>
                 <p class="font-medium text-white">Manda Printing - Jasa Cetak Stiker, Banner, dan Suvenir</p>
-                <p class="text-xs text-[#C7CEE8] mt-1">Tampilan antarmuka prototipe · data produk dan pesanan contoh</p>
             </div>
             <div class="flex flex-wrap items-center gap-3 text-sm">
                 <a

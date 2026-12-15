@@ -2,39 +2,45 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\DesignGuide;
+use App\Models\Gallery;
+use App\Models\Product;
 use App\Services\PriceCalculator;
-use App\Support\UiPrototypeStore;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class StorefrontController extends Controller
 {
     public function __construct(
-        private readonly UiPrototypeStore $store,
         private readonly PriceCalculator $calculator,
     ) {}
 
     public function home(Request $request): View
     {
-        $selectedCategory = $this->normalizeCategory($request->query('kategori'));
-        $products = $this->store->products(onlyActive: true, category: $selectedCategory);
+        $categories = Category::query()->orderBy('id')->get();
+        $selectedCategory = $this->normalizeCategory($request->query('kategori'), $categories);
+
+        $products = $this->queryActiveProducts($selectedCategory);
 
         return view('storefront.home', [
-            'categories' => $this->store->categories(),
+            'categories' => $categories->pluck('category_name')->all(),
             'selectedCategory' => $selectedCategory,
             'products' => $this->formatProductsForCards($products),
-            'allProductsCount' => count($this->store->products(onlyActive: true)),
         ]);
     }
 
     public function catalog(Request $request): View
     {
-        $selectedCategory = $this->normalizeCategory($request->query('kategori'));
-        $products = $this->store->products(onlyActive: true, category: $selectedCategory);
+        $categories = Category::query()->orderBy('id')->get();
+        $selectedCategory = $this->normalizeCategory($request->query('kategori'), $categories);
+
+        $products = $this->queryActiveProducts($selectedCategory);
 
         return view('storefront.catalog', [
-            'categories' => $this->store->categories(),
+            'categories' => $categories->pluck('category_name')->all(),
             'selectedCategory' => $selectedCategory,
             'products' => $this->formatProductsForCards($products),
         ]);
@@ -42,24 +48,29 @@ class StorefrontController extends Controller
 
     public function showProduct(string $slug): View|Response
     {
-        $product = $this->store->findProductBySlug($slug, onlyActive: true);
+        $product = Product::query()
+            ->active()
+            ->with(['category', 'variants'])
+            ->where('slug', $slug)
+            ->first();
 
-        if ($product === null) {
+        if ($product === null || $product->variants->isEmpty()) {
             return response()->view('storefront.product-unavailable', [], 404);
         }
 
-        $firstVariation = $product['variasi'][0];
-        $defaultLength = $product['jenis_harga'] === 'luas' ? 200 : null;
-        $defaultWidth = $product['jenis_harga'] === 'luas' ? 100 : null;
-        $defaultQuantity = $product['jenis_harga'] === 'luas' ? 2 : 1;
+        $firstVariant = $product->variants->first();
+        $isArea = $product->price_type->isArea();
+        $defaultLength = $isArea ? 200 : null;
+        $defaultWidth = $isArea ? 100 : null;
+        $defaultQuantity = $isArea ? 2 : 1;
 
         $initialEstimate = $this->calculator->calculate(
-            tariff: (int) $firstVariation['tarif'],
+            tariff: (float) $firstVariant->price,
             quantity: $defaultQuantity,
             lengthCm: $defaultLength,
             widthCm: $defaultWidth,
-            pricingType: $product['jenis_harga'],
-            unit: $firstVariation['satuan'],
+            pricingType: $product->price_type,
+            unit: $firstVariant->unit,
         );
 
         return view('storefront.product-detail', [
@@ -73,19 +84,33 @@ class StorefrontController extends Controller
 
     public function gallery(Request $request): View
     {
-        $selectedCategory = $this->normalizeCategory($request->query('kategori'));
+        $categories = Category::query()->orderBy('id')->get();
+        $selectedCategory = $this->normalizeCategory($request->query('kategori'), $categories);
+
+        $items = Gallery::query()
+            ->with(['category', 'product'])
+            ->when($selectedCategory !== 'Semua', function ($query) use ($selectedCategory): void {
+                $query->whereHas('category', fn ($q) => $q->where('category_name', $selectedCategory));
+            })
+            ->orderBy('id')
+            ->get();
 
         return view('storefront.gallery', [
-            'categories' => $this->store->categories(),
+            'categories' => $categories->pluck('category_name')->all(),
             'selectedCategory' => $selectedCategory,
-            'items' => $this->store->gallery($selectedCategory),
+            'items' => $items,
         ]);
     }
 
     public function guide(): View
     {
+        $guides = DesignGuide::query()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
         return view('storefront.guide', [
-            'guides' => $this->store->guides(),
+            'guides' => $guides,
         ]);
     }
 
@@ -94,34 +119,57 @@ class StorefrontController extends Controller
         return view('storefront.contact');
     }
 
-    private function normalizeCategory(mixed $category): string
+    /**
+     * @param  Collection<int, Category>  $categories
+     */
+    private function normalizeCategory(mixed $category, Collection $categories): string
     {
         if (! is_string($category) || $category === '' || $category === 'Semua') {
             return 'Semua';
         }
 
-        return in_array($category, $this->store->categories(), true) ? $category : 'Semua';
+        return $categories->contains('category_name', $category) ? $category : 'Semua';
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $products
-     * @return array<int, array<string, mixed>>
+     * @return Collection<int, Product>
      */
-    private function formatProductsForCards(array $products): array
+    private function queryActiveProducts(string $selectedCategory): Collection
     {
-        return array_map(function (array $product): array {
-            $minVariation = $product['variasi'][0] ?? ['tarif' => 0, 'satuan' => 'per pcs'];
+        return Product::query()
+            ->active()
+            ->with(['category', 'variants'])
+            ->when($selectedCategory !== 'Semua', function ($query) use ($selectedCategory): void {
+                $query->whereHas('category', fn ($q) => $q->where('category_name', $selectedCategory));
+            })
+            ->orderBy('id')
+            ->get();
+    }
 
-            foreach ($product['variasi'] as $variation) {
-                if ((int) $variation['tarif'] < (int) $minVariation['tarif']) {
-                    $minVariation = $variation;
-                }
-            }
+    /**
+     * @param  Collection<int, Product>  $products
+     * @return array<int, array{
+     *     id: int,
+     *     slug: string,
+     *     nama_produk: string,
+     *     kategori: string,
+     *     harga_mulai: string
+     * }>
+     */
+    private function formatProductsForCards(Collection $products): array
+    {
+        return $products->map(function (Product $product): array {
+            $minVariant = $product->minimumVariant();
+            $minPrice = $minVariant !== null ? (float) $minVariant->price : 0;
+            $unitShort = $minVariant !== null ? str_replace('per ', '/', $minVariant->unit) : '/pcs';
 
-            $unitShort = str_replace('per ', '/', $minVariation['satuan']);
-            $product['harga_mulai'] = $this->calculator->formatRupiah((int) $minVariation['tarif']).' '.$unitShort;
-
-            return $product;
-        }, $products);
+            return [
+                'id' => $product->id,
+                'slug' => $product->slug,
+                'nama_produk' => $product->product_name,
+                'kategori' => $product->category->category_name,
+                'harga_mulai' => $this->calculator->formatRupiah($minPrice).' '.$unitShort,
+            ];
+        })->all();
     }
 }

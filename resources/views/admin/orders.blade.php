@@ -21,9 +21,8 @@
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <!-- Orders Table -->
         <div class="xl:col-span-7 rounded-xl border border-border-subtle bg-white p-4 sm:p-5">
-            @if (count($orders) === 0)
+            @if ($orders->isEmpty())
                 <div class="rounded-lg border border-dashed border-border-control bg-canvas p-8 text-center">
                     <p class="text-sm font-bold text-navy-900">Belum ada pesanan pada status "{{ $statusFilter }}"</p>
                     <p class="mt-1 text-xs text-navy-600">Pilih status lain atau tampilkan semua pesanan masuk.</p>
@@ -51,10 +50,10 @@
                         <tbody class="divide-y divide-border-subtle">
                             @foreach ($orders as $order)
                                 @php
-                                    $isSelected = $selectedOrder !== null && $selectedOrder['kode_pesanan'] === $order['kode_pesanan'];
+                                    $isSelected = $selectedOrder !== null && $selectedOrder->order_code === $order->order_code;
                                     $detailUrl = route('admin.orders.index', array_filter([
                                         'status' => $statusFilter !== 'Semua' ? $statusFilter : null,
-                                        'kode' => $order['kode_pesanan'],
+                                        'kode' => $order->order_code,
                                     ]));
                                 @endphp
                                 <tr class="{{ $isSelected ? 'bg-pink-50' : 'hover:bg-canvas/80' }}">
@@ -64,16 +63,16 @@
                                             @if ($isSelected) aria-current="true" @endif
                                             class="inline-flex items-center min-h-9 underline underline-offset-4 {{ $isSelected ? 'text-pink-600 font-bold' : 'text-navy-900 hover:text-pink-500' }}"
                                         >
-                                            {{ $order['kode_pesanan'] }}
+                                            {{ $order->order_code }}
                                         </a>
                                     </td>
-                                    <td class="px-3.5 py-3 text-navy-900">{{ $order['nama_pelanggan'] }}</td>
-                                    <td class="px-3.5 py-3 text-navy-700">{{ $order['nama_produk'] }}</td>
+                                    <td class="px-3.5 py-3 text-navy-900">{{ $order->customer_name }}</td>
+                                    <td class="px-3.5 py-3 text-navy-700">{{ $order->product->product_name }}</td>
                                     <td class="px-3.5 py-3 font-semibold text-navy-900 tabular-nums whitespace-nowrap">
-                                        Rp {{ number_format((int) $order['estimasi_harga'], 0, ',', '.') }}
+                                        Rp {{ number_format((float) $order->estimated_price, 0, ',', '.') }}
                                     </td>
                                     <td class="px-3.5 py-3">
-                                        <x-status-badge :status="$order['status']" />
+                                        <x-status-badge :status="$order->status->value" />
                                     </td>
                                 </tr>
                             @endforeach
@@ -83,7 +82,6 @@
             @endif
         </div>
 
-        <!-- Order Detail Panel -->
         <aside aria-label="Detail Pesanan" class="xl:col-span-5 rounded-xl border border-border-subtle bg-white p-5 sm:p-6">
             <h2 class="text-lg font-bold text-navy-900">Detail Pesanan</h2>
 
@@ -93,51 +91,61 @@
                 </div>
             @else
                 @php
-                    $digitsOnlyWa = preg_replace('/\D+/', '', $selectedOrder['no_whatsapp']);
+                    $digitsOnlyWa = preg_replace('/\D+/', '', $selectedOrder->whatsapp_number);
                     if (str_starts_with($digitsOnlyWa, '0')) {
                         $digitsOnlyWa = '62'.substr($digitsOnlyWa, 1);
                     }
                     $customerWaText = rawurlencode(
-                        "Halo Kak {$selectedOrder['nama_pelanggan']}, kami dari Manda Printing ingin mengonfirmasi pesanan {$selectedOrder['kode_pesanan']} ({$selectedOrder['nama_produk']})."
+                        "Halo Kak {$selectedOrder->customer_name}, kami dari Manda Printing ingin mengonfirmasi pesanan {$selectedOrder->order_code} ({$selectedOrder->product->product_name})."
                     );
                 @endphp
 
                 <dl class="mt-4 space-y-2 text-sm text-navy-800">
                     <div class="flex flex-wrap gap-1.5">
                         <dt class="font-bold text-navy-900">Kode:</dt>
-                        <dd class="font-mono font-bold text-navy-900">{{ $selectedOrder['kode_pesanan'] }}</dd>
+                        <dd class="font-mono font-bold text-navy-900">{{ $selectedOrder->order_code }}</dd>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                         <dt class="font-bold text-navy-900">Pelanggan:</dt>
-                        <dd>{{ $selectedOrder['nama_pelanggan'] }} ({{ $selectedOrder['no_whatsapp'] }})</dd>
+                        <dd>{{ $selectedOrder->customer_name }} ({{ $selectedOrder->whatsapp_number }})</dd>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                         <dt class="font-bold text-navy-900">Produk:</dt>
-                        <dd>{{ $selectedOrder['nama_produk'] }} · {{ $selectedOrder['nama_variasi'] }}</dd>
+                        <dd>{{ $selectedOrder->product->product_name }} · {{ $selectedOrder->variant->variant_name }}</dd>
                     </div>
                     <div class="flex flex-wrap gap-1.5 tabular-nums">
                         <dt class="font-bold text-navy-900">Spesifikasi:</dt>
                         <dd>
-                            @if ($selectedOrder['jenis_harga'] === 'luas')
-                                {{ $selectedOrder['panjang_cm'] }} × {{ $selectedOrder['lebar_cm'] }} cm |
+                            @if ($selectedOrder->product->price_type->isArea())
+                                {{ (float) $selectedOrder->length_cm }} × {{ (float) $selectedOrder->width_cm }} cm |
                             @endif
-                            Jumlah: {{ $selectedOrder['jumlah'] }} {{ str_replace('per ', '', $selectedOrder['satuan']) }}
+                            Jumlah: {{ $selectedOrder->quantity }} {{ str_replace('per ', '', $selectedOrder->variant->unit) }}
                         </dd>
                     </div>
                     <div class="flex flex-wrap gap-1.5 tabular-nums">
                         <dt class="font-bold text-navy-900">Estimasi:</dt>
                         <dd class="font-extrabold text-navy-900">
-                            Rp {{ number_format((int) $selectedOrder['estimasi_harga'], 0, ',', '.') }}
+                            Rp {{ number_format((float) $selectedOrder->estimated_price, 0, ',', '.') }}
                         </dd>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
                         <dt class="font-bold text-navy-900">File desain:</dt>
-                        <dd>{{ $selectedOrder['file_desain'] ?: 'Belum ada file diunggah' }}</dd>
+                        <dd class="flex flex-wrap items-center gap-2">
+                            <span>{{ $selectedOrder->design_file_original_name ?: 'Belum ada file diunggah' }}</span>
+                            @if ($selectedOrder->design_file !== null)
+                                <a
+                                    href="{{ route('admin.orders.download', $selectedOrder->order_code) }}"
+                                    class="inline-flex items-center px-2.5 py-1 rounded-md border border-navy-900 text-xs font-semibold text-navy-900 hover:bg-surface-tint"
+                                >
+                                    Unduh File
+                                </a>
+                            @endif
+                        </dd>
                     </div>
-                    @if (!empty($selectedOrder['catatan']))
+                    @if (!empty($selectedOrder->notes))
                         <div>
                             <dt class="font-bold text-navy-900">Catatan:</dt>
-                            <dd class="mt-0.5 text-navy-700">{{ $selectedOrder['catatan'] }}</dd>
+                            <dd class="mt-0.5 text-navy-700">{{ $selectedOrder->notes }}</dd>
                         </div>
                     @endif
                 </dl>
@@ -155,7 +163,7 @@
 
                 <form
                     method="POST"
-                    action="{{ route('admin.orders.status', $selectedOrder['kode_pesanan']) }}"
+                    action="{{ route('admin.orders.status', $selectedOrder->order_code) }}"
                     class="mt-5 pt-5 border-t border-border-subtle space-y-3"
                 >
                     @csrf
@@ -171,14 +179,14 @@
                             class="w-full min-h-11 rounded-lg border border-border-control bg-white px-3 text-sm text-navy-900 font-medium"
                         >
                             @foreach ($statuses as $statusOption)
-                                <option value="{{ $statusOption }}" @selected($selectedOrder['status'] === $statusOption)>
+                                <option value="{{ $statusOption }}" @selected($selectedOrder->status->value === $statusOption)>
                                     {{ $statusOption }}
                                 </option>
                             @endforeach
                         </select>
                         @if (count($allowedTransitions) === 0)
                             <p class="mt-1.5 text-xs text-navy-600">
-                                Status {{ $selectedOrder['status'] }} merupakan status akhir dan tidak dapat dikembalikan ke status sebelumnya.
+                                Status {{ $selectedOrder->status->value }} merupakan status akhir dan tidak dapat dikembalikan ke status sebelumnya.
                             </p>
                         @endif
                     </div>
@@ -194,13 +202,16 @@
                 <div class="mt-5 pt-5 border-t border-border-subtle">
                     <h3 class="text-sm font-bold text-navy-900 mb-3">Riwayat Status</h3>
                     <ol class="space-y-3">
-                        @foreach (array_reverse($selectedOrder['riwayat_status'] ?? []) as $history)
+                        @foreach ($selectedOrder->statusHistories as $history)
                             <li class="rounded-lg bg-canvas border border-border-subtle p-3 text-xs">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <x-status-badge :status="$history['status']" />
-                                    <span class="text-navy-600 tabular-nums">{{ $history['waktu'] }}</span>
+                                    <x-status-badge :status="$history->new_status->value" />
+                                    <span class="text-navy-600 tabular-nums">{{ $history->changed_at?->format('d M Y, H:i') }}</span>
                                 </div>
-                                <p class="mt-1.5 text-navy-700">{{ $history['catatan'] }} (Oleh: {{ $history['admin'] }})</p>
+                                <p class="mt-1.5 text-navy-700">
+                                    {{ $history->note ?: 'Perubahan status pesanan.' }}
+                                    (Oleh: {{ $history->admin?->name ?? 'Sistem' }})
+                                </p>
                             </li>
                         @endforeach
                     </ol>

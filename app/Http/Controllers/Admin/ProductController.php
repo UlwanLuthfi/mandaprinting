@@ -3,114 +3,125 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\UiPrototypeStore;
+use App\Http\Requests\SaveProductRequest;
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function __construct(
-        private readonly UiPrototypeStore $store,
-    ) {}
-
     public function index(): View
     {
         return view('admin.products', [
-            'products' => $this->store->products(onlyActive: false),
-            'categories' => $this->store->categories(),
+            'products' => Product::query()->with(['category', 'variants'])->orderBy('id')->get(),
+            'categories' => Category::query()->orderBy('id')->get(),
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(SaveProductRequest $request): RedirectResponse
     {
-        $validated = $this->validateProductPayload($request);
-        $this->store->createProduct($validated);
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($validated, $request): void {
+            $product = Product::query()->create([
+                'category_id' => (int) $validated['category_id'],
+                'product_name' => trim($validated['nama_produk']),
+                'slug' => $this->uniqueSlug($validated['nama_produk']),
+                'description' => trim($validated['deskripsi']),
+                'price_type' => $validated['jenis_harga'],
+                'is_active' => $request->boolean('aktif'),
+            ]);
+
+            foreach ($validated['variasi'] as $row) {
+                $product->variants()->create([
+                    'variant_name' => trim($row['nama_variasi']),
+                    'price' => (float) $row['tarif'],
+                    'unit' => trim($row['satuan']),
+                ]);
+            }
+        });
 
         return redirect()->route('admin.products.index')
             ->with('status', 'Produk baru berhasil ditambahkan ke katalog.');
     }
 
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(SaveProductRequest $request, Product $product): RedirectResponse
     {
-        $validated = $this->validateProductPayload($request);
-        $updated = $this->store->updateProduct($id, $validated);
+        $validated = $request->validated();
 
-        if (! $updated) {
-            return redirect()->route('admin.products.index')
-                ->with('error', 'Produk tidak ditemukan.');
-        }
+        DB::transaction(function () use ($product, $validated, $request): void {
+            $product->update([
+                'category_id' => (int) $validated['category_id'],
+                'product_name' => trim($validated['nama_produk']),
+                'description' => trim($validated['deskripsi']),
+                'price_type' => $validated['jenis_harga'],
+                'is_active' => $request->boolean('aktif'),
+            ]);
+
+            $keptIds = [];
+            foreach ($validated['variasi'] as $row) {
+                $variantId = isset($row['id']) && (int) $row['id'] > 0 ? (int) $row['id'] : null;
+                $variantName = trim($row['nama_variasi']);
+
+                $variant = $variantId !== null
+                    ? $product->variants()->withTrashed()->find($variantId)
+                    : $product->variants()->withTrashed()->where('variant_name', $variantName)->first();
+
+                if ($variant !== null) {
+                    $variant->fill([
+                        'variant_name' => $variantName,
+                        'price' => (float) $row['tarif'],
+                        'unit' => trim($row['satuan']),
+                        'deleted_at' => null,
+                    ]);
+                    $variant->save();
+                } else {
+                    $variant = $product->variants()->create([
+                        'variant_name' => $variantName,
+                        'price' => (float) $row['tarif'],
+                        'unit' => trim($row['satuan']),
+                    ]);
+                }
+
+                $keptIds[] = $variant->id;
+            }
+
+            $product->variants()->whereNotIn('id', $keptIds)->delete();
+        });
 
         return redirect()->route('admin.products.index')
             ->with('status', 'Perubahan produk dan variasi berhasil disimpan.');
     }
 
-    public function toggleStatus(int $id): RedirectResponse
+    public function toggleStatus(Product $product): RedirectResponse
     {
-        if (! $this->store->toggleProductStatus($id)) {
-            return redirect()->route('admin.products.index')
-                ->with('error', 'Produk tidak ditemukan.');
-        }
+        $product->update(['is_active' => ! $product->is_active]);
 
         return redirect()->route('admin.products.index')
             ->with('status', 'Status tampil produk berhasil diperbarui.');
     }
 
-    public function destroy(int $id): RedirectResponse
+    public function destroy(Product $product): RedirectResponse
     {
-        if (! $this->store->deleteProduct($id)) {
-            return redirect()->route('admin.products.index')
-                ->with('error', 'Produk tidak ditemukan.');
-        }
+        $product->delete();
 
         return redirect()->route('admin.products.index')
             ->with('status', 'Produk berhasil dihapus dari katalog.');
     }
 
-    /**
-     * @return array{
-     *     nama_produk: string,
-     *     kategori: string,
-     *     jenis_harga: string,
-     *     deskripsi: string,
-     *     aktif: bool,
-     *     variasi: array<int, array{id?: int|null, nama_variasi: string, tarif: int, satuan: string}>
-     * }
-     */
-    private function validateProductPayload(Request $request): array
+    private function uniqueSlug(string $productName): string
     {
-        $validated = $request->validate(
-            [
-                'nama_produk' => ['required', 'string', 'max:120'],
-                'kategori' => ['required', Rule::in($this->store->categories())],
-                'jenis_harga' => ['required', Rule::in(['luas', 'satuan'])],
-                'deskripsi' => ['required', 'string', 'max:500'],
-                'aktif' => ['nullable', 'boolean'],
-                'variasi' => ['required', 'array', 'min:1'],
-                'variasi.*.id' => ['nullable', 'integer'],
-                'variasi.*.nama_variasi' => ['required', 'string', 'max:100'],
-                'variasi.*.tarif' => ['required', 'integer', 'min:1'],
-                'variasi.*.satuan' => ['required', 'string', 'max:40'],
-            ],
-            [
-                'nama_produk.required' => 'Nama produk wajib diisi.',
-                'deskripsi.required' => 'Deskripsi produk wajib diisi.',
-                'variasi.required' => 'Minimal harus terdapat satu variasi bahan.',
-                'variasi.*.nama_variasi.required' => 'Nama bahan pada variasi wajib diisi.',
-                'variasi.*.tarif.required' => 'Tarif variasi wajib diisi.',
-                'variasi.*.tarif.min' => 'Tarif variasi minimal Rp 1.',
-                'variasi.*.satuan.required' => 'Satuan variasi wajib diisi.',
-            ],
-        );
+        $base = Str::slug($productName);
+        $slug = $base;
+        $counter = 2;
 
-        return [
-            'nama_produk' => trim($validated['nama_produk']),
-            'kategori' => $validated['kategori'],
-            'jenis_harga' => $validated['jenis_harga'],
-            'deskripsi' => trim($validated['deskripsi']),
-            'aktif' => $request->boolean('aktif'),
-            'variasi' => array_values($validated['variasi']),
-        ];
+        while (Product::withTrashed()->where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$counter++;
+        }
+
+        return $slug;
     }
 }

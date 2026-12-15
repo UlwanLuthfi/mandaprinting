@@ -1,15 +1,16 @@
 @extends('layouts.storefront')
 
-@section('title', $product['nama_produk'].' - Manda Printing')
+@section('title', $product->product_name.' - Manda Printing')
 
 @section('content')
     @php
-        $variationsJson = collect($product['variasi'])->map(fn ($v) => [
-            'id' => (int) $v['id'],
-            'nama_variasi' => $v['nama_variasi'],
-            'tarif' => (int) $v['tarif'],
-            'satuan' => $v['satuan'],
+        $variationsJson = $product->variants->map(fn ($v): array => [
+            'id' => (int) $v->id,
+            'nama_variasi' => $v->variant_name,
+            'tarif' => (float) $v->price,
+            'satuan' => $v->unit,
         ])->values();
+        $firstVariant = $product->variants->first();
     @endphp
 
     <section
@@ -21,19 +22,22 @@
                 { label: 'Foto 3', tag: 'Contoh Ukuran' },
                 { label: 'Foto 4', tag: 'Hasil Finishing' },
             ],
-            pricingType: @js($product['jenis_harga']),
-            productSlug: @js($product['slug']),
+            pricingType: @js($product->price_type->value),
+            productSlug: @js($product->slug),
             variations: @js($variationsJson),
-            selectedVariationId: {{ (int) ($product['variasi'][0]['id'] ?? 0) }},
+            selectedVariationId: {{ (int) ($firstVariant?->id ?? 0) }},
             lengthInput: '{{ $defaultLength ?? 100 }}',
             widthInput: '{{ $defaultWidth ?? 100 }}',
             quantityInput: '{{ $defaultQuantity }}',
 
+            get isArea() {
+                return this.pricingType === 'area';
+            },
             get selectedVariation() {
                 return this.variations.find(v => Number(v.id) === Number(this.selectedVariationId)) || this.variations[0];
             },
             get validationError() {
-                if (this.pricingType === 'luas') {
+                if (this.isArea) {
                     const p = Number(this.lengthInput);
                     const l = Number(this.widthInput);
                     if (this.lengthInput === '' || Number.isNaN(p)) {
@@ -64,7 +68,7 @@
                 }
                 const qty = Number(this.quantityInput);
                 const tariff = Number(this.selectedVariation.tarif);
-                if (this.pricingType === 'luas') {
+                if (this.isArea) {
                     const lm = Number(this.lengthInput) / 100;
                     const wm = Number(this.widthInput) / 100;
                     return Math.round(lm * wm * tariff * qty);
@@ -83,7 +87,7 @@
                 }
                 const tariffText = this.formatRp(this.selectedVariation.tarif);
                 const qty = Number(this.quantityInput);
-                if (this.pricingType === 'luas') {
+                if (this.isArea) {
                     const lm = this.formatNum(Number(this.lengthInput) / 100);
                     const wm = this.formatNum(Number(this.widthInput) / 100);
                     return `${lm} m × ${wm} m × ${tariffText} × ${qty} pcs`;
@@ -97,7 +101,7 @@
                     variasi: String(this.selectedVariationId),
                     jumlah: String(this.quantityInput),
                 });
-                if (this.pricingType === 'luas') {
+                if (this.isArea) {
                     params.set('panjang', String(this.lengthInput));
                     params.set('lebar', String(this.widthInput));
                 }
@@ -109,16 +113,15 @@
         <nav aria-label="Breadcrumb" class="text-sm text-navy-600 mb-6 flex items-center gap-2">
             <a href="{{ route('catalog.index') }}" class="hover:text-pink-500 underline-offset-4 hover:underline font-medium">Katalog</a>
             <span aria-hidden="true">&gt;</span>
-            <span class="text-navy-900 font-semibold">{{ $product['nama_produk'] }}</span>
+            <span class="text-navy-900 font-semibold">{{ $product->product_name }}</span>
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <!-- Left Visual Showcase -->
             <div class="lg:col-span-6 space-y-4">
                 <div class="relative aspect-[4/3] w-full rounded-xl border-[1.5px] border-dashed border-pink-400 bg-pink-50 overflow-hidden">
                     <x-product-visual
-                        :category="$product['kategori']"
-                        :alt="'Pratinjau produk '.$product['nama_produk']"
+                        :category="$product->category->category_name"
+                        :alt="'Pratinjau produk '.$product->product_name"
                     />
                     <div class="absolute bottom-3 left-3 rounded-md bg-white/95 border border-border-subtle px-3 py-1.5 text-xs font-semibold text-navy-900">
                         <span x-text="thumbs[activeThumb].label">Foto Produk Utama</span>
@@ -155,14 +158,13 @@
                 </div>
             </div>
 
-            <!-- Right Specs, Tariff Table, and Live Calculator -->
             <div class="lg:col-span-6 space-y-6">
                 <div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">
-                        {{ $product['nama_produk'] }}
+                        {{ $product->product_name }}
                     </h1>
                     <p class="mt-2 text-sm sm:text-base text-navy-600 leading-relaxed">
-                        {{ $product['deskripsi'] }}
+                        {{ $product->description }}
                     </p>
                 </div>
 
@@ -175,12 +177,12 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-border-subtle bg-white">
-                            @foreach ($product['variasi'] as $variation)
+                            @foreach ($product->variants as $variant)
                                 <tr>
-                                    <td class="px-4 py-3 font-medium text-navy-900">{{ $variation['nama_variasi'] }}</td>
+                                    <td class="px-4 py-3 font-medium text-navy-900">{{ $variant->variant_name }}</td>
                                     <td class="px-4 py-3 font-semibold text-navy-900 tabular-nums">
-                                        Rp {{ number_format((int) $variation['tarif'], 0, ',', '.') }}
-                                        {{ str_replace('per ', '/', $variation['satuan']) }}
+                                        Rp {{ number_format((float) $variant->price, 0, ',', '.') }}
+                                        {{ str_replace('per ', '/', $variant->unit) }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -188,7 +190,6 @@
                     </table>
                 </div>
 
-                <!-- Live Calculator -->
                 <section id="kalkulator" aria-labelledby="kalkulator-heading" class="rounded-xl border border-border-subtle bg-white p-5 sm:p-6">
                     <h2 id="kalkulator-heading" class="text-lg font-bold text-navy-900">
                         Kalkulator Estimasi Harga
@@ -204,16 +205,16 @@
                                 x-model="selectedVariationId"
                                 class="w-full min-h-11 rounded-lg border border-border-control bg-white px-3 text-sm text-navy-900 font-medium"
                             >
-                                @foreach ($product['variasi'] as $variation)
-                                    <option value="{{ $variation['id'] }}">
-                                        {{ $variation['nama_variasi'] }} (Rp {{ number_format((int) $variation['tarif'], 0, ',', '.') }} {{ str_replace('per ', '/', $variation['satuan']) }})
+                                @foreach ($product->variants as $variant)
+                                    <option value="{{ $variant->id }}">
+                                        {{ $variant->variant_name }} (Rp {{ number_format((float) $variant->price, 0, ',', '.') }} {{ str_replace('per ', '/', $variant->unit) }})
                                     </option>
                                 @endforeach
                             </select>
                         </div>
 
-                        <div class="grid grid-cols-1 {{ $product['jenis_harga'] === 'luas' ? 'sm:grid-cols-3' : 'sm:grid-cols-1' }} gap-3">
-                            @if ($product['jenis_harga'] === 'luas')
+                        <div class="grid grid-cols-1 {{ $product->price_type->isArea() ? 'sm:grid-cols-3' : 'sm:grid-cols-1' }} gap-3">
+                            @if ($product->price_type->isArea())
                                 <div>
                                     <label for="calc-panjang" class="block text-sm font-semibold text-navy-900 mb-1.5">
                                         Panjang (cm)
@@ -244,7 +245,7 @@
 
                             <div>
                                 <label for="calc-jumlah" class="block text-sm font-semibold text-navy-900 mb-1.5">
-                                    Jumlah ({{ str_replace('per ', '', $product['variasi'][0]['satuan'] ?? 'pcs') }})
+                                    Jumlah ({{ str_replace('per ', '', $firstVariant?->unit ?? 'pcs') }})
                                 </label>
                                 <input
                                     id="calc-jumlah"
@@ -265,10 +266,7 @@
                             x-text="validationError"
                         ></div>
 
-                        <div
-                            aria-live="polite"
-                            class="rounded-xl border border-pink-400 bg-pink-100 p-4"
-                        >
+                        <div aria-live="polite" class="rounded-xl border border-pink-400 bg-pink-100 p-4">
                             <p class="text-xs font-semibold text-navy-700">Estimasi Harga</p>
                             <p
                                 class="mt-1 text-2xl sm:text-3xl font-extrabold text-navy-900 tabular-nums"

@@ -2,34 +2,38 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
-use App\Support\UiPrototypeStore;
-use Illuminate\Http\RedirectResponse;
+use App\Models\Order;
+use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __construct(
-        private readonly UiPrototypeStore $store,
-    ) {}
-
     public function index(): View
     {
-        $orders = $this->store->orders();
+        $rawCounts = Order::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $statusCounts = [];
+        foreach (OrderStatus::values() as $status) {
+            $statusCounts[$status] = (int) ($rawCounts[$status] ?? 0);
+        }
+
+        $recentOrders = Order::query()
+            ->with('product')
+            ->latest('id')
+            ->limit(5)
+            ->get();
 
         return view('admin.dashboard', [
-            'statusCounts' => $this->store->orderStatusCounts(),
-            'activeProductsCount' => count($this->store->products(onlyActive: true)),
-            'recentOrders' => array_slice($orders, 0, 5),
-            'adminName' => session()->get(UiPrototypeStore::ADMIN_SESSION_KEY, 'Sulaiman'),
+            'statusCounts' => $statusCounts,
+            'activeProductsCount' => Product::query()->active()->count(),
+            'recentOrders' => $recentOrders,
+            'adminName' => Auth::guard('admin')->user()?->name ?? 'Admin',
         ]);
-    }
-
-    public function resetDemo(): RedirectResponse
-    {
-        $this->store->reset();
-
-        return redirect()->route('admin.dashboard')
-            ->with('status', 'Data demo berhasil dikembalikan ke kondisi awal.');
     }
 }

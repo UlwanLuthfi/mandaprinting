@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="rounded-xl border border-border-subtle bg-white p-4 sm:p-5">
-        @if (count($tariffs) === 0)
+        @if ($tariffs->isEmpty())
             <div class="rounded-lg border border-dashed border-border-control bg-canvas p-8 text-center text-sm text-navy-600">
                 Belum ada variasi bahan yang terdaftar. Tambahkan produk terlebih dahulu di menu Produk & Kategori.
             </div>
@@ -25,30 +25,30 @@
                     <tbody class="divide-y divide-border-subtle">
                         @foreach ($tariffs as $row)
                             @php
-                                $formId = 'tariff-form-'.$row['id'];
+                                $formId = 'tariff-form-'.$row->id;
                             @endphp
                             <tr class="hover:bg-canvas/70">
-                                <td class="px-4 py-3 font-medium text-navy-900">{{ $row['nama_produk'] }}</td>
-                                <td class="px-4 py-3 text-navy-700">{{ $row['nama_variasi'] }}</td>
+                                <td class="px-4 py-3 font-medium text-navy-900">{{ $row->product->product_name }}</td>
+                                <td class="px-4 py-3 text-navy-700">{{ $row->variant_name }}</td>
                                 <td class="px-4 py-3">
-                                    <form id="{{ $formId }}" method="POST" action="{{ route('admin.tariffs.update', $row['id']) }}">
+                                    <form id="{{ $formId }}" method="POST" action="{{ route('admin.tariffs.update', $row->id) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <label for="tarif-{{ $row['id'] }}" class="sr-only">
-                                            Tarif {{ $row['nama_produk'] }} {{ $row['nama_variasi'] }}
+                                        <label for="tarif-{{ $row->id }}" class="sr-only">
+                                            Tarif {{ $row->product->product_name }} {{ $row->variant_name }}
                                         </label>
                                         <input
-                                            id="tarif-{{ $row['id'] }}"
+                                            id="tarif-{{ $row->id }}"
                                             name="tarif"
                                             type="number"
                                             min="1"
                                             required
-                                            value="{{ $row['tarif'] }}"
+                                            value="{{ (int) $row->price }}"
                                             class="w-36 min-h-10 rounded-lg border border-border-control bg-white px-3 text-sm text-navy-900 tabular-nums font-semibold"
                                         />
                                     </form>
                                 </td>
-                                <td class="px-4 py-3 text-navy-700">{{ $row['satuan'] }}</td>
+                                <td class="px-4 py-3 text-navy-700">{{ $row->unit }}</td>
                                 <td class="px-4 py-3 text-right">
                                     <button
                                         type="submit"

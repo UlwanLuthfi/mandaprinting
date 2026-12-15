@@ -14,6 +14,9 @@
 @endsection
 
 @section('content')
+    @php
+        $defaultCategoryId = $categories->first()?->id ?? 1;
+    @endphp
     <div
         x-data="{
             formOpen: false,
@@ -25,8 +28,8 @@
             releaseTrap: null,
             form: {
                 nama_produk: '',
-                kategori: 'Banner',
-                jenis_harga: 'luas',
+                category_id: {{ (int) $defaultCategoryId }},
+                jenis_harga: 'area',
                 deskripsi: '',
                 aktif: true,
                 variasi: [{ id: '', nama_variasi: '', tarif: 25000, satuan: 'per m²' }]
@@ -36,8 +39,8 @@
                 this.formAction = @js(route('admin.products.store'));
                 this.form = {
                     nama_produk: '',
-                    kategori: 'Banner',
-                    jenis_harga: 'luas',
+                    category_id: {{ (int) $defaultCategoryId }},
+                    jenis_harga: 'area',
                     deskripsi: '',
                     aktif: true,
                     variasi: [{ id: '', nama_variasi: '', tarif: 25000, satuan: 'per m²' }]
@@ -52,7 +55,7 @@
                 this.formAction = @js(url('/admin/produk')).replace(/\/$/, '') + '/' + product.id;
                 this.form = {
                     nama_produk: product.nama_produk,
-                    kategori: product.kategori,
+                    category_id: product.category_id,
                     jenis_harga: product.jenis_harga,
                     deskripsi: product.deskripsi,
                     aktif: Boolean(product.aktif),
@@ -77,7 +80,7 @@
                 });
             },
             addVariation() {
-                const defaultUnit = this.form.jenis_harga === 'luas' ? 'per m²' : 'per pcs';
+                const defaultUnit = this.form.jenis_harga === 'area' ? 'per m²' : 'per pcs';
                 this.form.variasi.push({ id: '', nama_variasi: '', tarif: 10000, satuan: defaultUnit });
             },
             removeVariation(index) {
@@ -98,7 +101,7 @@
         @open-product-create.window="openCreate()"
     >
         <div class="rounded-xl border border-border-subtle bg-white p-4 sm:p-5">
-            @if (count($products) === 0)
+            @if ($products->isEmpty())
                 <div class="rounded-lg border border-dashed border-border-control bg-canvas p-8 text-center">
                     <p class="text-sm font-bold text-navy-900">Belum ada produk di katalog</p>
                     <p class="mt-1 text-xs text-navy-600">Tambahkan produk pertama agar pelanggan dapat melihat katalog dan menghitung estimasi.</p>
@@ -118,30 +121,40 @@
                         <tbody class="divide-y divide-border-subtle">
                             @foreach ($products as $product)
                                 @php
-                                    $minVariation = $product['variasi'][0] ?? ['tarif' => 0, 'satuan' => 'per pcs'];
-                                    foreach ($product['variasi'] as $variation) {
-                                        if ((int) $variation['tarif'] < (int) $minVariation['tarif']) {
-                                            $minVariation = $variation;
-                                        }
-                                    }
-                                    $unitShort = str_replace('per ', '/', $minVariation['satuan']);
+                                    $minVariant = $product->minimumVariant();
+                                    $minPrice = $minVariant !== null ? (float) $minVariant->price : 0;
+                                    $unitShort = $minVariant !== null ? str_replace('per ', '/', $minVariant->unit) : '/pcs';
+                                    $productPayload = [
+                                        'id' => $product->id,
+                                        'nama_produk' => $product->product_name,
+                                        'category_id' => $product->category_id,
+                                        'jenis_harga' => $product->price_type->value,
+                                        'deskripsi' => $product->description ?? '',
+                                        'aktif' => $product->is_active,
+                                        'variasi' => $product->variants->map(fn ($v): array => [
+                                            'id' => $v->id,
+                                            'nama_variasi' => $v->variant_name,
+                                            'tarif' => (int) $v->price,
+                                            'satuan' => $v->unit,
+                                        ])->values()->all(),
+                                    ];
                                 @endphp
                                 <tr class="hover:bg-canvas/70">
-                                    <td class="px-4 py-3 font-semibold text-navy-900">{{ $product['nama_produk'] }}</td>
-                                    <td class="px-4 py-3 text-navy-700">{{ $product['kategori'] }}</td>
+                                    <td class="px-4 py-3 font-semibold text-navy-900">{{ $product->product_name }}</td>
+                                    <td class="px-4 py-3 text-navy-700">{{ $product->category->category_name }}</td>
                                     <td class="px-4 py-3 text-navy-700 tabular-nums">
-                                        {{ count($product['variasi']) }} variasi · mulai Rp {{ number_format((int) $minVariation['tarif'], 0, ',', '.') }} {{ $unitShort }}
+                                        {{ $product->variants->count() }} variasi · mulai Rp {{ number_format($minPrice, 0, ',', '.') }} {{ $unitShort }}
                                     </td>
                                     <td class="px-4 py-3">
-                                        <form method="POST" action="{{ route('admin.products.toggle', $product['id']) }}">
+                                        <form method="POST" action="{{ route('admin.products.toggle', $product->id) }}">
                                             @csrf
                                             @method('PATCH')
                                             <button
                                                 type="submit"
-                                                aria-pressed="{{ ($product['aktif'] ?? false) ? 'true' : 'false' }}"
-                                                class="min-h-9 px-3 inline-flex items-center gap-2 rounded-lg border text-xs font-bold transition-colors {{ ($product['aktif'] ?? false) ? 'bg-[#D8F3E2] border-[#86EFAC] text-[#14532D]' : 'bg-surface-tint border-border-control text-navy-700' }}"
+                                                aria-pressed="{{ $product->is_active ? 'true' : 'false' }}"
+                                                class="min-h-9 px-3 inline-flex items-center gap-2 rounded-lg border text-xs font-bold transition-colors {{ $product->is_active ? 'bg-[#D8F3E2] border-[#86EFAC] text-[#14532D]' : 'bg-surface-tint border-border-control text-navy-700' }}"
                                             >
-                                                <span>{{ ($product['aktif'] ?? false) ? 'Aktif' : 'Nonaktif' }}</span>
+                                                <span>{{ $product->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                                             </button>
                                         </form>
                                     </td>
@@ -149,14 +162,14 @@
                                         <div class="flex items-center gap-2">
                                             <button
                                                 type="button"
-                                                @click="openEdit(@js($product))"
+                                                @click="openEdit(@js($productPayload))"
                                                 class="min-h-10 px-3.5 rounded-lg border border-navy-900 bg-white hover:bg-surface-tint text-xs font-semibold text-navy-900"
                                             >
                                                 Ubah
                                             </button>
                                             <button
                                                 type="button"
-                                                @click="openDelete(@js($product))"
+                                                @click="openDelete(@js(['id' => $product->id, 'nama_produk' => $product->product_name]))"
                                                 class="min-h-10 px-3.5 rounded-lg border border-navy-900 bg-white hover:bg-[#FEE2E2] hover:border-[#991B1B] hover:text-[#991B1B] text-xs font-semibold text-navy-900 transition-colors"
                                             >
                                                 Hapus
@@ -171,7 +184,6 @@
             @endif
         </div>
 
-        <!-- Create / Edit Product Modal -->
         <div
             x-show="formOpen"
             x-cloak
@@ -224,12 +236,12 @@
                             <label for="prod-kategori" class="block text-sm font-bold text-navy-900 mb-1">Kategori *</label>
                             <select
                                 id="prod-kategori"
-                                name="kategori"
-                                x-model="form.kategori"
+                                name="category_id"
+                                x-model="form.category_id"
                                 class="w-full min-h-11 rounded-lg border border-border-control bg-white px-3 text-sm text-navy-900"
                             >
                                 @foreach ($categories as $category)
-                                    <option value="{{ $category }}">{{ $category }}</option>
+                                    <option value="{{ $category->id }}">{{ $category->category_name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -244,8 +256,8 @@
                                 x-model="form.jenis_harga"
                                 class="w-full min-h-11 rounded-lg border border-border-control bg-white px-3 text-sm text-navy-900"
                             >
-                                <option value="luas">Berbasis Luas (cm × cm ke m²)</option>
-                                <option value="satuan">Berbasis Satuan (per lembar / pcs)</option>
+                                <option value="area">Berbasis Luas (cm × cm ke m²)</option>
+                                <option value="unit">Berbasis Satuan (per lembar / pcs)</option>
                             </select>
                         </div>
 
@@ -359,7 +371,6 @@
             </div>
         </div>
 
-        <!-- Delete Confirmation Modal -->
         <div
             x-show="deleteOpen"
             x-cloak
@@ -373,7 +384,7 @@
             <div x-ref="deleteModal" class="relative z-10 max-w-md w-full rounded-2xl bg-white border border-border-subtle shadow-xl p-6">
                 <h2 id="delete-product-title" class="text-lg font-extrabold text-navy-900">Hapus Produk?</h2>
                 <p class="mt-2 text-sm text-navy-600">
-                    Produk <span class="font-bold text-navy-900" x-text="deleteName"></span> akan dihapus dari katalog Manda Printing.
+                    Produk <span class="font-bold text-navy-900" x-text="deleteName"></span> akan dihapus dari katalog aktif. Riwayat pesanan lama tetap aman tersimpan.
                 </p>
 
                 <form method="POST" :action="deleteAction" class="mt-5 flex justify-end gap-2.5">

@@ -44,7 +44,7 @@
             @endforeach
         </div>
 
-        @if (count($items) === 0)
+        @if ($items->isEmpty())
             <div class="mt-8 rounded-xl border border-dashed border-border-control bg-canvas p-8 text-center">
                 <h2 class="text-lg font-bold text-navy-900">Belum ada foto hasil cetak pada kategori ini</h2>
                 <p class="mt-1.5 text-sm text-navy-600">Pilih kategori lain untuk melihat contoh hasil cetak Manda Printing.</p>
@@ -60,40 +60,54 @@
         @else
             <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($items as $index => $item)
+                    @php
+                        $categoryName = $item->category?->category_name ?? 'Banner';
+                        $imageUrl = $item->image !== null
+                            ? asset('storage/'.$item->image)
+                            : asset(match ($categoryName) {
+                                'Stiker' => 'images/product-stiker.svg',
+                                'Suvenir' => 'images/product-suvenir.svg',
+                                default => 'images/product-banner.svg',
+                            });
+                    @endphp
                     <figure class="flex flex-col">
                         <button
                             type="button"
                             @click="openLightbox(@js([
-                                'judul' => $item['judul'],
-                                'kategori' => $item['kategori'],
-                                'keterangan' => $item['keterangan'],
-                                'nomor' => $index + 1,
-                                'image' => asset(match($item['kategori']) {
-                                    'Stiker' => 'images/product-stiker.svg',
-                                    'Suvenir' => 'images/product-suvenir.svg',
-                                    default => 'images/product-banner.svg',
-                                })
+                                'judul' => $item->title,
+                                'kategori' => $categoryName,
+                                'keterangan' => $item->description ?? '',
+                                'image' => $imageUrl,
                             ]))"
                             class="group text-left rounded-xl border-[1.5px] border-dashed border-pink-400 bg-pink-50 overflow-hidden aspect-[4/3] w-full relative hover:border-pink-600 transition-colors"
                         >
-                            <x-product-visual
-                                :category="$item['kategori']"
-                                :alt="$item['judul'].' - '.$item['kategori']"
-                            />
+                            @if ($item->image !== null)
+                                <img
+                                    src="{{ $imageUrl }}"
+                                    width="480"
+                                    height="300"
+                                    alt="{{ $item->title.' - '.$categoryName }}"
+                                    class="w-full h-full object-cover"
+                                />
+                            @else
+                                <x-product-visual
+                                    :category="$categoryName"
+                                    :alt="$item->title.' - '.$categoryName"
+                                />
+                            @endif
                             <span class="absolute top-3 left-3 rounded-md bg-white/95 border border-border-subtle px-2.5 py-1 text-xs font-bold text-pink-600">
                                 Foto Hasil Cetak {{ $index + 1 }}
                             </span>
-                            <span class="sr-only">Perbesar foto {{ $item['judul'] }}</span>
+                            <span class="sr-only">Perbesar foto {{ $item->title }}</span>
                         </button>
                         <figcaption class="mt-2.5 text-sm text-navy-700 font-medium">
-                            {{ $item['judul'] }} · <span class="text-navy-600">{{ $item['kategori'] }}</span>
+                            {{ $item->title }} · <span class="text-navy-600">{{ $categoryName }}</span>
                         </figcaption>
                     </figure>
                 @endforeach
             </div>
         @endif
 
-        <!-- Gallery Lightbox Modal -->
         <div
             x-show="activeItem !== null"
             x-cloak

@@ -23,11 +23,11 @@
             deleteAction: '',
             deleteName: '',
             releaseTrap: null,
-            form: { urutan: {{ count($guides) + 1 }}, judul: '', konten: '' },
+            form: { urutan: {{ $guides->count() + 1 }}, judul: '', konten: '' },
             openCreate() {
                 this.isEditing = false;
                 this.formAction = @js(route('admin.guides.store'));
-                this.form = { urutan: {{ count($guides) + 1 }}, judul: '', konten: '' };
+                this.form = { urutan: {{ $guides->count() + 1 }}, judul: '', konten: '' };
                 this.formOpen = true;
                 this.$nextTick(() => {
                     this.releaseTrap = window.mandaTrapFocus(this.$refs.guideModal, () => this.closeModals());
@@ -63,7 +63,7 @@
         @open-guide-create.window="openCreate()"
     >
         <div class="rounded-xl border border-border-subtle bg-white p-4 sm:p-5">
-            @if (count($guides) === 0)
+            @if ($guides->isEmpty())
                 <div class="rounded-lg border border-dashed border-border-control bg-canvas p-8 text-center">
                     <p class="text-sm font-bold text-navy-900">Belum ada panduan file desain</p>
                     <p class="mt-1 text-xs text-navy-600">Tambahkan poin panduan teknis untuk membantu pelanggan menyiapkan file siap cetak.</p>
@@ -81,22 +81,30 @@
                         </thead>
                         <tbody class="divide-y divide-border-subtle">
                             @foreach ($guides as $guide)
+                                @php
+                                    $guidePayload = [
+                                        'id' => $guide->id,
+                                        'urutan' => $guide->sort_order,
+                                        'judul' => $guide->title,
+                                        'konten' => $guide->content,
+                                    ];
+                                @endphp
                                 <tr class="hover:bg-canvas/70">
-                                    <td class="px-4 py-3 text-navy-700 tabular-nums">{{ $guide['urutan'] }}</td>
-                                    <td class="px-4 py-3 font-semibold text-navy-900">{{ $guide['judul'] }}</td>
-                                    <td class="px-4 py-3 text-navy-600">{{ $guide['konten'] }}</td>
+                                    <td class="px-4 py-3 text-navy-700 tabular-nums">{{ $guide->sort_order }}</td>
+                                    <td class="px-4 py-3 font-semibold text-navy-900">{{ $guide->title }}</td>
+                                    <td class="px-4 py-3 text-navy-600">{{ $guide->content }}</td>
                                     <td class="px-4 py-3">
                                         <div class="flex items-center gap-2">
                                             <button
                                                 type="button"
-                                                @click="openEdit(@js($guide))"
+                                                @click="openEdit(@js($guidePayload))"
                                                 class="min-h-10 px-3.5 rounded-lg border border-navy-900 bg-white hover:bg-surface-tint text-xs font-semibold text-navy-900"
                                             >
                                                 Ubah
                                             </button>
                                             <button
                                                 type="button"
-                                                @click="openDelete(@js($guide))"
+                                                @click="openDelete(@js(['id' => $guide->id, 'judul' => $guide->title]))"
                                                 class="min-h-10 px-3.5 rounded-lg border border-navy-900 bg-white hover:bg-[#FEE2E2] hover:border-[#991B1B] hover:text-[#991B1B] text-xs font-semibold text-navy-900"
                                             >
                                                 Hapus
@@ -111,7 +119,6 @@
             @endif
         </div>
 
-        <!-- Guide Modal -->
         <div
             x-show="formOpen"
             x-cloak
@@ -155,7 +162,6 @@
             </div>
         </div>
 
-        <!-- Delete Guide Modal -->
         <div
             x-show="deleteOpen"
             x-cloak

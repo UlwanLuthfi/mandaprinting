@@ -3,41 +3,41 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\UiPrototypeStore;
+use App\Models\ProductVariant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TariffController extends Controller
 {
-    public function __construct(
-        private readonly UiPrototypeStore $store,
-    ) {}
-
     public function index(): View
     {
+        $tariffs = ProductVariant::query()
+            ->with('product')
+            ->whereHas('product', fn ($query) => $query->whereNull('deleted_at'))
+            ->orderBy('product_id')
+            ->orderBy('id')
+            ->get();
+
         return view('admin.tariffs', [
-            'tariffs' => $this->store->allTariffs(),
+            'tariffs' => $tariffs,
         ]);
     }
 
-    public function update(Request $request, int $variationId): RedirectResponse
+    public function update(Request $request, ProductVariant $variant): RedirectResponse
     {
         $validated = $request->validate(
             [
-                'tarif' => ['required', 'integer', 'min:1'],
+                'tarif' => ['required', 'numeric', 'min:1'],
             ],
             [
                 'tarif.required' => 'Tarif wajib diisi.',
-                'tarif.integer' => 'Tarif harus berupa angka bulat.',
+                'tarif.numeric' => 'Tarif harus berupa angka.',
                 'tarif.min' => 'Tarif minimal Rp 1.',
             ],
         );
 
-        if (! $this->store->updateTariff($variationId, (int) $validated['tarif'])) {
-            return redirect()->route('admin.tariffs.index')
-                ->with('error', 'Variasi bahan tidak ditemukan.');
-        }
+        $variant->update(['price' => (float) $validated['tarif']]);
 
         return redirect()->route('admin.tariffs.index')
             ->with('status', 'Tarif berhasil diperbarui dan langsung aktif di kalkulator estimasi.');

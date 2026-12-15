@@ -35,7 +35,7 @@
             </a>
         </div>
 
-        @if (count($recentOrders) === 0)
+        @if ($recentOrders->isEmpty())
             <div class="rounded-lg border border-dashed border-border-control bg-canvas p-6 text-center text-sm text-navy-600">
                 Belum ada pesanan masuk. Pesanan baru dari pelanggan akan muncul di sini.
             </div>
@@ -56,19 +56,19 @@
                             <tr class="hover:bg-canvas/70">
                                 <td class="px-4 py-3 font-mono font-semibold text-navy-900 whitespace-nowrap">
                                     <a
-                                        href="{{ route('admin.orders.index', ['kode' => $order['kode_pesanan']]) }}"
+                                        href="{{ route('admin.orders.index', ['kode' => $order->order_code]) }}"
                                         class="hover:text-pink-500 underline underline-offset-4"
                                     >
-                                        {{ $order['kode_pesanan'] }}
+                                        {{ $order->order_code }}
                                     </a>
                                 </td>
-                                <td class="px-4 py-3 text-navy-900">{{ $order['nama_pelanggan'] }}</td>
-                                <td class="px-4 py-3 text-navy-700">{{ $order['nama_produk'] }}</td>
+                                <td class="px-4 py-3 text-navy-900">{{ $order->customer_name }}</td>
+                                <td class="px-4 py-3 text-navy-700">{{ $order->product->product_name }}</td>
                                 <td class="px-4 py-3 font-semibold text-navy-900 tabular-nums whitespace-nowrap">
-                                    Rp {{ number_format((int) $order['estimasi_harga'], 0, ',', '.') }}
+                                    Rp {{ number_format((float) $order->estimated_price, 0, ',', '.') }}
                                 </td>
                                 <td class="px-4 py-3">
-                                    <x-status-badge :status="$order['status']" />
+                                    <x-status-badge :status="$order->status->value" />
                                 </td>
                             </tr>
                         @endforeach
@@ -77,16 +77,4 @@
             </div>
         @endif
     </section>
-
-    <div class="mt-5">
-        <form method="POST" action="{{ route('admin.demo.reset') }}">
-            @csrf
-            <button
-                type="submit"
-                class="min-h-11 px-4 rounded-lg border-[1.5px] border-navy-900 bg-white hover:bg-surface-tint text-sm font-semibold text-navy-900 transition-colors"
-            >
-                Reset data demo
-            </button>
-        </form>
-    </div>
 @endsection
