@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320" fill="none">
+  <rect width="520" height="320" rx="12" fill="#FFF9FB"/>
+  <path d="M24 24H36M24 24V36M496 24H484M496 24V36M24 296H36M24 296V284M496 296H484M496 296V284" stroke="#D94A82" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Promotional Banner Preview -->
+  <rect x="44" y="42" width="236" height="162" rx="10" fill="#FFFFFF" stroke="#1F2A5C" stroke-width="2"/>
+  <rect x="44" y="42" width="236" height="40" rx="9" fill="#1F2A5C"/>
+  <circle cx="64" cy="62" r="5" fill="#FDE7F0"/>
+  <circle cx="260" cy="62" r="5" fill="#FDE7F0"/>
+  <rect x="82" y="57" width="120" height="10" rx="5" fill="#FFFFFF"/>
+  <rect x="64" y="100" width="150" height="14" rx="4" fill="#C92F6E"/>
+  <rect x="64" y="124" width="192" height="10" rx="4" fill="#EEF1FA"/>
+  <rect x="64" y="142" width="160" height="10" rx="4" fill="#EEF1FA"/>
+  <rect x="64" y="166" width="84" height="22" rx="6" fill="#FDE7F0" stroke="#C92F6E" stroke-width="1.2"/>
+  <text x="106" y="181" text-anchor="middle" fill="#B5225F" font-family="sans-serif" font-size="10" font-weight="700">BANNER</text>
+
+  <!-- Sticker Sheet Preview -->
+  <rect x="302" y="46" width="174" height="134" rx="10" fill="#FFFFFF" stroke="#C92F6E" stroke-width="2"/>
+  <circle cx="348" cy="96" r="24" fill="#FDE7F0" stroke="#C92F6E" stroke-width="1.5"/>
+  <circle cx="348" cy="96" r="10" fill="#C92F6E"/>
+  <rect x="388" y="72" width="66" height="46" rx="8" fill="#EEF1FA" stroke="#1F2A5C" stroke-width="1.5"/>
+  <rect x="398" y="86" width="46" height="8" rx="4" fill="#1F2A5C"/>
+  <rect x="398" y="100" width="32" height="6" rx="3" fill="#4D567E"/>
+  <rect x="322" y="138" width="134" height="24" rx="6" fill="#FDE7F0"/>
+  <text x="389" y="154" text-anchor="middle" fill="#B5225F" font-family="sans-serif" font-size="10" font-weight="700">STIKER LABEL</text>
+
+  <!-- Souvenir Mug & Keychain Preview -->
+  <rect x="302" y="196" width="174" height="82" rx="10" fill="#1F2A5C"/>
+  <rect x="324" y="214" width="44" height="46" rx="6" fill="#FFFFFF"/>
+  <path d="M368 224H376C380.418 224 384 227.582 384 232V242C384 246.418 380.418 250 376 250H368" stroke="#FFFFFF" stroke-width="3.5"/>
+  <rect x="334" y="230" width="24" height="14" rx="3" fill="#C92F6E"/>
+  <circle cx="428" cy="239" r="17" fill="#FDE7F0"/>
+  <circle cx="428" cy="220" r="5" stroke="#FDE7F0" stroke-width="2"/>
+  <text x="428" y="243" text-anchor="middle" fill="#1F2A5C" font-family="sans-serif" font-size="9" font-weight="700">MP</text>
+
+  <!-- Honest Placeholder Label -->
+  <rect x="44" y="222" width="236" height="56" rx="8" fill="#FFFFFF" stroke="#DDE2F0" stroke-width="1.5"/>
+  <text x="162" y="246" text-anchor="middle" fill="#1F2A5C" font-family="sans-serif" font-size="12" font-weight="700">Ilustrasi Produk Cetak</text>
+  <text x="162" y="264" text-anchor="middle" fill="#4D567E" font-family="sans-serif" font-size="10">Placeholder Prototipe · Banner, Stiker, Suvenir</text>
+</svg>

@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Services;
+
+use InvalidArgumentException;
+
+class PriceCalculator
+{
+    public function convertCmToMeters(float $centimeters): float
+    {
+        return $centimeters / 100;
+    }
+
+    /**
+     * @return array{
+     *     total: int,
+     *     length_m: float|null,
+     *     width_m: float|null,
+     *     area_m2: float|null,
+     *     breakdown: string
+     * }
+     */
+    public function calculate(
+        int|float $tariff,
+        int $quantity,
+        ?float $lengthCm = null,
+        ?float $widthCm = null,
+        string $pricingType = 'luas',
+        string $unit = 'per m²',
+    ): array {
+        if ($quantity < 1) {
+            throw new InvalidArgumentException('Jumlah minimal 1.');
+        }
+
+        if ($tariff < 0) {
+            throw new InvalidArgumentException('Tarif tidak boleh bernilai negatif.');
+        }
+
+        if ($pricingType === 'luas') {
+            if ($lengthCm === null || $lengthCm <= 0) {
+                throw new InvalidArgumentException('Panjang harus lebih dari 0 cm.');
+            }
+
+            if ($widthCm === null || $widthCm <= 0) {
+                throw new InvalidArgumentException('Lebar harus lebih dari 0 cm.');
+            }
+
+            $lengthM = $this->convertCmToMeters($lengthCm);
+            $widthM = $this->convertCmToMeters($widthCm);
+            $areaM2 = $lengthM * $widthM;
+            $total = (int) round($areaM2 * $tariff * $quantity);
+
+            $breakdown = sprintf(
+                '%s m × %s m × %s × %d pcs',
+                $this->formatDecimal($lengthM),
+                $this->formatDecimal($widthM),
+                $this->formatRupiah($tariff),
+                $quantity,
+            );
+
+            return [
+                'total' => $total,
+                'length_m' => $lengthM,
+                'width_m' => $widthM,
+                'area_m2' => $areaM2,
+                'breakdown' => $breakdown,
+            ];
+        }
+
+        $total = (int) round($tariff * $quantity);
+        $unitLabel = str_replace('per ', '', $unit);
+
+        return [
+            'total' => $total,
+            'length_m' => null,
+            'width_m' => null,
+            'area_m2' => null,
+            'breakdown' => sprintf(
+                '%s × %d %s',
+                $this->formatRupiah($tariff),
+                $quantity,
+                $unitLabel,
+            ),
+        ];
+    }
+
+    public function formatRupiah(int|float $amount): string
+    {
+        return 'Rp '.number_format((int) round($amount), 0, ',', '.');
+    }
+
+    public function formatDecimal(float $value): string
+    {
+        $formatted = number_format($value, 2, ',', '.');
+
+        return rtrim(rtrim($formatted, '0'), ',');
+    }
+}

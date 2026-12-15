@@ -2,8 +2,113 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-navy-950: #151d42;
+    --color-navy-900: #1f2a5c;
+    --color-navy-800: #2b3873;
+    --color-navy-700: #3d4670;
+    --color-navy-600: #4d567e;
+    --color-navy-500: #5a6288;
+
+    --color-pink-700: #9d1b51;
+    --color-pink-600: #b5225f;
+    --color-pink-500: #c92f6e;
+    --color-pink-400: #d94a82;
+    --color-pink-300: #ea5a94;
+    --color-pink-100: #fde7f0;
+    --color-pink-50: #fff6fa;
+
+    --color-canvas: #f8f9fd;
+    --color-surface-tint: #eef1fa;
+    --color-border-subtle: #dde2f0;
+    --color-border-control: #7e86a8;
+
+    --color-wa-600: #166534;
+    --color-wa-500: #15803d;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        color: #1f2a5c;
+        background-color: #ffffff;
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    label:has(> input[type='checkbox'], > input[type='radio']),
+    [role='button'],
+    [role='link'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='option'],
+    [role='switch'],
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='file'],
+    input[type='submit'],
+    input[type='button'],
+    input[type='reset'],
+    input[type='range'],
+    input[type='color'] {
+        cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid #c92f6e;
+        outline-offset: 2px;
+    }
+
+    [data-dark-surface] :focus-visible {
+        outline-color: #fde7f0;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    .skip-link {
+        position: fixed;
+        top: -100px;
+        left: 1rem;
+        z-index: 100;
+        background-color: #1f2a5c;
+        color: #ffffff;
+        padding: 0.625rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: top 0.15s ease;
+    }
+
+    .skip-link:focus {
+        top: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
