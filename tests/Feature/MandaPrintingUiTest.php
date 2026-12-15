@@ -1,6 +1,14 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
+
+beforeEach(function () {
+    config([
+        'services.demo_admin.username' => 'admin',
+        'services.demo_admin.password' => Str::random(16),
+    ]);
+});
 
 test('semua halaman pelanggan dapat dibuka dan menampilkan konten utama', function () {
     $this->get(route('home'))
@@ -108,18 +116,23 @@ test('pelanggan dapat mengisi formulir pemesanan dengan validasi file dan meneri
 });
 
 test('autentikasi admin melindungi seluruh halaman pengelolaan', function () {
+    $username = config('services.demo_admin.username');
+    $validPassword = config('services.demo_admin.password');
+
     $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
     $this->get(route('admin.orders.index'))->assertRedirect(route('admin.login'));
     $this->get(route('admin.products.index'))->assertRedirect(route('admin.login'));
 
+    // Invalid credential scenario (UT-09)
     $this->post(route('admin.login.store'), [
-        'username' => 'admin',
-        'password' => 'salah',
+        'username' => $username,
+        'password' => 'invalid-' . Str::random(10),
     ])->assertSessionHasErrors(['username']);
 
+    // Valid credential scenario (UT-08)
     $this->post(route('admin.login.store'), [
-        'username' => 'admin',
-        'password' => 'mandaprinting123',
+        'username' => $username,
+        'password' => $validPassword,
     ])->assertRedirect(route('admin.dashboard'));
 
     $this->get(route('admin.dashboard'))
@@ -130,8 +143,8 @@ test('autentikasi admin melindungi seluruh halaman pengelolaan', function () {
 
 test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan', function () {
     $this->post(route('admin.login.store'), [
-        'username' => 'admin',
-        'password' => 'mandaprinting123',
+        'username' => config('services.demo_admin.username'),
+        'password' => config('services.demo_admin.password'),
     ]);
 
     // Update tariff UT-14

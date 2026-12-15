@@ -32,7 +32,15 @@ class AuthController extends Controller
             ],
         );
 
-        if ($credentials['username'] !== 'admin' || $credentials['password'] !== 'mandaprinting123') {
+        $expectedUsername = (string) config('services.demo_admin.username', '');
+        $expectedPassword = (string) config('services.demo_admin.password', '');
+
+        $isValid = filled($expectedUsername)
+            && filled($expectedPassword)
+            && hash_equals($expectedUsername, $credentials['username'])
+            && hash_equals($expectedPassword, $credentials['password']);
+
+        if (! $isValid) {
             return back()
                 ->withInput($request->only('username'))
                 ->withErrors(['username' => 'Username atau password salah.']);

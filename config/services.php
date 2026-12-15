@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'demo_admin' => [
+        'username' => env('ADMIN_DEMO_USERNAME', 'admin'),
+        'password' => env('ADMIN_DEMO_PASSWORD'),
+    ],
+
 ];
