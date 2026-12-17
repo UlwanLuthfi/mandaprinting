@@ -9,8 +9,8 @@ Aplikasi dibangun dengan pendekatan **Monolith Modular** agar pengembangan, peng
 | Lapisan | Teknologi | Keterangan | 
 | :--- | :--- | :--- | 
 | **Backend Framework** | Laravel 13 | Menggunakan driver bawaan `DB_CONNECTION=mariadb` dan facade `Storage` untuk manajemen foto katalog serta berkas desain pelanggan. | 
-| **Runtime Bahasa** | PHP 8.5 | *Constraint* versi di `composer.json` diatur ke `^8.3` demi kompatibilitas lintas perangkat anggota tim dan peladen produksi. | 
-| **Frontend & UI** | Blade, Tailwind CSS, Alpine.js, Pines UI | Komponen UI ringan berbasis *copy-paste* tanpa *vendor lock-in*, serta Alpine.js untuk kalkulasi estimasi harga instan di peramban. | 
+| **Runtime Bahasa** | PHP 8.5 | *Constraint* versi di `composer.json` diatur ke `^8.3` demi kompatibilitas lintas perangkat anggota tim dan server produksi. | 
+| **Frontend & UI** | Blade, Tailwind CSS, Alpine.js | Komponen Blade kustom dengan Tailwind CSS v4, serta Alpine.js untuk kalkulator estimasi harga instan, modal, dan navigasi responsif. | 
 | **Basis Data** | MariaDB (11.8 LTS / 12.x) | Menggunakan tipe data `DECIMAL` untuk presisi ukuran cetak (cm/m) dan perhitungan tarif Rupiah. | 
 | **Automated Testing** | Pest | Menjalankan seluruh skenario *Unit Testing* dan *Feature Testing* menggunakan basis data **SQLite in-memory**. | 
 | **Bundler & Package Manager** | Composer, pnpm (atau npm), Vite | Manajemen dependensi PHP & JavaScript serta kompilasi aset dengan *hot-reload*. | 
