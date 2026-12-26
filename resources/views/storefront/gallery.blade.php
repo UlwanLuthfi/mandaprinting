@@ -64,9 +64,9 @@
                         $categoryName = $item->category?->category_name ?? 'Banner';
                         $imageUrl = $item->image !== null
                             ? asset('storage/'.$item->image)
-                            : asset(match ($categoryName) {
-                                'Stiker' => 'images/product-stiker.svg',
-                                'Suvenir' => 'images/product-suvenir.svg',
+                            : asset(match (true) {
+                                str_contains($categoryName, 'Stiker') => 'images/product-stiker.svg',
+                                str_contains($categoryName, 'Suvenir'), str_contains($categoryName, 'Apparel') => 'images/product-suvenir.svg',
                                 default => 'images/product-banner.svg',
                             });
                     @endphp
@@ -95,9 +95,6 @@
                                     :alt="$item->title.' - '.$categoryName"
                                 />
                             @endif
-                            <span class="absolute top-3 left-3 rounded-md bg-white/95 border border-border-subtle px-2.5 py-1 text-xs font-bold text-pink-600">
-                                Foto Hasil Cetak {{ $index + 1 }}
-                            </span>
                             <span class="sr-only">Perbesar foto {{ $item->title }}</span>
                         </button>
                         <figcaption class="mt-2.5 text-sm text-navy-700 font-medium">

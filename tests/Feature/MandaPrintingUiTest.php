@@ -19,17 +19,23 @@ test('semua halaman pelanggan dapat dibuka dari database dan menampilkan data se
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('Cetak Stiker, Banner, dan Suvenir Lebih Mudah di Manda Printing')
-        ->assertSee('Banner / Spanduk');
+        ->assertSee('Cetak X Banner 60×160 cm')
+        ->assertSee('Mug Custom Standard (+ Box)')
+        ->assertSee('Sablon Goody Bag / Tas Spunbond 30×40×8');
 
-    $this->get(route('catalog.index', ['kategori' => 'Stiker']))
+    $this->get(route('catalog.index', ['kategori' => 'Stiker & Kemasan']))
         ->assertOk()
-        ->assertSee('Stiker Vinyl')
-        ->assertDontSee('Banner / Spanduk');
+        ->assertSee('Cetak Stiker Kemasan Tahan Air')
+        ->assertDontSee('Cetak X Banner 60×160 cm');
 
-    $this->get(route('products.show', 'banner-spanduk'))
+    $this->get(route('products.show', 'x-banner-60x160'))
         ->assertOk()
         ->assertSee('Kalkulator Estimasi Harga')
-        ->assertSee('Flexi 280 gr');
+        ->assertSee('Albatros');
+
+    $this->get(route('products.show', 'custom-paperbag-giftbox'))
+        ->assertOk()
+        ->assertSee('Tanya Harga via WhatsApp');
 
     $this->get(route('products.show', 'produk-tidak-ada'))
         ->assertStatus(404)
@@ -38,7 +44,7 @@ test('semua halaman pelanggan dapat dibuka dari database dan menampilkan data se
     $this->get(route('gallery.index'))
         ->assertOk()
         ->assertSee('Galeri Hasil Cetak')
-        ->assertSee('Banner promo toko');
+        ->assertSee('X Banner Promosi Toko');
 
     $this->get(route('guide.index'))
         ->assertOk()
@@ -54,25 +60,21 @@ test('semua halaman pelanggan dapat dibuka dari database dan menampilkan data se
 test('pelanggan dapat mengirim pesanan ke database beserta unggahan file desain privat', function () {
     Storage::fake('local');
 
-    $banner = Product::query()->where('slug', 'banner-spanduk')->with('variants')->firstOrFail();
-    $variant = $banner->variants->firstWhere('variant_name', 'Flexi 280 gr');
+    $mug = Product::query()->where('slug', 'mug-custom-standard')->with('variants')->firstOrFail();
+    $variant = $mug->variants->firstWhere('variant_name', 'Mug Custom Standard + Box');
 
     $this->get(route('orders.create', [
-        'produk' => $banner->slug,
+        'produk' => $mug->slug,
         'variasi' => $variant->id,
-        'panjang' => 200,
-        'lebar' => 100,
         'jumlah' => 2,
-    ]))->assertOk()->assertSee('Rp 100.000');
+    ]))->assertOk()->assertSee('Rp 32.000');
 
     // Invalid empty name & invalid WhatsApp (UT-17, UT-18)
     $this->post(route('orders.store'), [
         'nama_pelanggan' => '',
         'no_whatsapp' => 'abc123',
-        'product_id' => $banner->id,
+        'product_id' => $mug->id,
         'variation_id' => $variant->id,
-        'panjang_cm' => 200,
-        'lebar_cm' => 100,
         'jumlah' => 2,
     ])->assertSessionHasErrors(['nama_pelanggan', 'no_whatsapp']);
 
@@ -81,10 +83,8 @@ test('pelanggan dapat mengirim pesanan ke database beserta unggahan file desain 
     $this->post(route('orders.store'), [
         'nama_pelanggan' => 'Siti Aminah',
         'no_whatsapp' => '081234567890',
-        'product_id' => $banner->id,
+        'product_id' => $mug->id,
         'variation_id' => $variant->id,
-        'panjang_cm' => 200,
-        'lebar_cm' => 100,
         'jumlah' => 2,
         'file_desain' => $badFile,
     ])->assertSessionHasErrors(['file_desain']);
@@ -94,23 +94,19 @@ test('pelanggan dapat mengirim pesanan ke database beserta unggahan file desain 
     $this->post(route('orders.store'), [
         'nama_pelanggan' => 'Siti Aminah',
         'no_whatsapp' => '081234567890',
-        'product_id' => $banner->id,
+        'product_id' => $mug->id,
         'variation_id' => $variant->id,
-        'panjang_cm' => 200,
-        'lebar_cm' => 100,
         'jumlah' => 2,
         'file_desain' => $hugeFile,
     ])->assertSessionHasErrors(['file_desain']);
 
     // Valid order submission (UT-16)
-    $validFile = UploadedFile::fake()->create('spanduk-toko.pdf', 500, 'application/pdf');
+    $validFile = UploadedFile::fake()->create('desain-mug.pdf', 500, 'application/pdf');
     $response = $this->post(route('orders.store'), [
         'nama_pelanggan' => 'Siti Aminah',
         'no_whatsapp' => '081234567890',
-        'product_id' => $banner->id,
+        'product_id' => $mug->id,
         'variation_id' => $variant->id,
-        'panjang_cm' => 200,
-        'lebar_cm' => 100,
         'jumlah' => 2,
         'catatan' => 'Cetak warna cerah',
         'file_desain' => $validFile,
@@ -121,12 +117,12 @@ test('pelanggan dapat mengirim pesanan ke database beserta unggahan file desain 
         ->assertOk()
         ->assertSee('Pesanan Berhasil Dikirim')
         ->assertSee('Menunggu Konfirmasi')
-        ->assertSee('spanduk-toko.pdf')
+        ->assertSee('desain-mug.pdf')
         ->assertSee('Konfirmasi via WhatsApp');
 
     $savedOrder = Order::query()->where('customer_name', 'Siti Aminah')->firstOrFail();
-    expect($savedOrder->estimated_price)->toBe('100000.00');
-    expect($savedOrder->design_file_original_name)->toBe('spanduk-toko.pdf');
+    expect($savedOrder->estimated_price)->toBe('32000.00');
+    expect($savedOrder->design_file_original_name)->toBe('desain-mug.pdf');
     expect($savedOrder->status)->toBe(OrderStatus::PendingConfirmation);
     Storage::disk('local')->assertExists($savedOrder->design_file);
 
@@ -161,28 +157,29 @@ test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan d
     $admin = Admin::query()->where('username', 'admin')->firstOrFail();
     $this->actingAs($admin, 'admin');
 
-    $banner = Product::query()->where('slug', 'banner-spanduk')->with('variants')->firstOrFail();
-    $bannerVariant = $banner->variants->firstWhere('variant_name', 'Flexi 280 gr');
+    $xBanner = Product::query()->where('slug', 'x-banner-60x160')->with('variants')->firstOrFail();
+    $xBannerVariant = $xBanner->variants->firstWhere('variant_name', 'Albatros');
 
     // Update tariff UT-14
-    $this->patch(route('admin.tariffs.update', $bannerVariant), ['tarif' => 30000])
+    $this->patch(route('admin.tariffs.update', $xBannerVariant), ['tarif' => 125000])
         ->assertRedirect(route('admin.tariffs.index'));
 
-    $this->get(route('products.show', 'banner-spanduk'))
+    $this->get(route('products.show', 'x-banner-60x160'))
         ->assertOk()
-        ->assertSee('Rp 30.000');
+        ->assertSee('Rp 125.000');
 
     // Toggle product inactive hides from catalog UT-11
-    $schoolSticker = Product::query()->where('slug', 'stiker-sekolah-tk-sd')->firstOrFail();
-    $this->patch(route('admin.products.toggle', $schoolSticker))
+    $brosur = Product::query()->where('slug', 'cetak-brosur-a5')->firstOrFail();
+    $this->patch(route('admin.products.toggle', $brosur))
         ->assertRedirect(route('admin.products.index'));
 
     $this->get(route('catalog.index'))
         ->assertOk()
-        ->assertDontSee('Stiker Sekolah (TK-SD)');
+        ->assertDontSee('Cetak Brosur A5 (Min. 1 Rim / 500 Lbr)');
 
     // Create product validation UT-13 & success UT-12
-    $bannerCategory = Category::query()->where('category_name', 'Banner')->firstOrFail();
+    Storage::fake('public');
+    $bannerCategory = Category::query()->where('category_name', 'Banner & Display')->firstOrFail();
     $this->post(route('admin.products.store'), [
         'nama_produk' => '',
         'category_id' => $bannerCategory->id,
@@ -192,24 +189,54 @@ test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan d
     ])->assertSessionHasErrors(['nama_produk']);
 
     $this->post(route('admin.products.store'), [
-        'nama_produk' => 'X-Banner 60x160',
+        'nama_produk' => 'Spanduk Promosi Custom',
         'category_id' => $bannerCategory->id,
-        'jenis_harga' => PriceType::Unit->value,
-        'deskripsi' => 'Standing banner siap pasang.',
+        'jenis_harga' => PriceType::Area->value,
+        'deskripsi' => 'Spanduk outdoor custom sesuai ukuran.',
         'aktif' => '1',
-        'variasi' => [['nama_variasi' => 'Albatros + Stand', 'tarif' => 85000, 'satuan' => 'per pcs']],
+        'gambar' => UploadedFile::fake()->image('spanduk-baru.jpg'),
+        'variasi' => [['nama_variasi' => 'Flexi 280 gr', 'tarif' => 25000, 'satuan' => 'per m²']],
     ])->assertRedirect(route('admin.products.index'));
 
-    $this->get(route('catalog.index'))->assertSee('X-Banner 60x160');
+    $createdProduct = Product::query()->where('product_name', 'Spanduk Promosi Custom')->with('variants')->firstOrFail();
+    expect($createdProduct->image)->not->toBeNull();
+    Storage::disk('public')->assertExists($createdProduct->image);
+
+    $this->get(route('catalog.index'))
+        ->assertSee('Spanduk Promosi Custom')
+        ->assertSee('storage/'.$createdProduct->image);
+
+    $this->get(route('products.show', $createdProduct->slug))
+        ->assertOk()
+        ->assertSee('storage/'.$createdProduct->image);
+
+    $oldImage = $createdProduct->image;
+    $this->put(route('admin.products.update', $createdProduct), [
+        'nama_produk' => 'Spanduk Promosi Custom',
+        'category_id' => $bannerCategory->id,
+        'jenis_harga' => PriceType::Area->value,
+        'deskripsi' => 'Spanduk outdoor custom sesuai ukuran.',
+        'aktif' => '1',
+        'hapus_gambar' => '1',
+        'variasi' => [[
+            'id' => $createdProduct->variants->first()->id,
+            'nama_variasi' => 'Flexi 280 gr',
+            'tarif' => 25000,
+            'satuan' => 'per m²',
+        ]],
+    ])->assertRedirect(route('admin.products.index'));
+
+    Storage::disk('public')->assertMissing($oldImage);
+    expect($createdProduct->fresh()->image)->toBeNull();
 
     // Soft-delete product that already has orders (UT-15 + FK integrity check)
-    $this->delete(route('admin.products.destroy', $banner))
+    $this->delete(route('admin.products.destroy', $xBanner))
         ->assertRedirect(route('admin.products.index'));
 
-    $this->get(route('catalog.index'))->assertDontSee('Banner / Spanduk');
+    $this->get(route('catalog.index'))->assertDontSee('Cetak X Banner 60×160 cm');
     $this->get(route('admin.orders.index', ['kode' => 'MP-20261102-001']))
         ->assertOk()
-        ->assertSee('Banner / Spanduk');
+        ->assertSee('Cetak X Banner 60×160 cm');
 
     // Order filter UT-21 & status transitions UT-22, UT-23
     $this->get(route('admin.orders.index', ['status' => 'Diproses']))
@@ -232,7 +259,6 @@ test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan d
     ])->assertSessionHas('error', 'Transisi status dari Selesai ke Menunggu Konfirmasi tidak valid.');
 
     // Gallery CRUD & category filter
-    Storage::fake('public');
     $photo = UploadedFile::fake()->image('banner-contoh.jpg');
     $this->post(route('admin.gallery.store'), [
         'judul' => 'Banner Toko Baru',
@@ -241,7 +267,7 @@ test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan d
         'image' => $photo,
     ])->assertRedirect(route('admin.gallery.index'));
 
-    $this->get(route('gallery.index', ['kategori' => 'Banner']))
+    $this->get(route('gallery.index', ['kategori' => 'Banner & Display']))
         ->assertOk()
         ->assertSee('Banner Toko Baru');
 

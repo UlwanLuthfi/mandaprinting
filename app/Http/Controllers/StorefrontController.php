@@ -29,6 +29,7 @@ class StorefrontController extends Controller
             'categories' => $categories->pluck('category_name')->all(),
             'selectedCategory' => $selectedCategory,
             'products' => $this->formatProductsForCards($products),
+            'featuredCalculatorSlug' => Product::query()->active()->orderBy('id')->value('slug') ?? 'x-banner-60x160',
         ]);
     }
 
@@ -153,6 +154,7 @@ class StorefrontController extends Controller
      *     slug: string,
      *     nama_produk: string,
      *     kategori: string,
+     *     image: string|null,
      *     harga_mulai: string
      * }>
      */
@@ -168,7 +170,10 @@ class StorefrontController extends Controller
                 'slug' => $product->slug,
                 'nama_produk' => $product->product_name,
                 'kategori' => $product->category->category_name,
-                'harga_mulai' => $this->calculator->formatRupiah($minPrice).' '.$unitShort,
+                'image' => $product->image,
+                'harga_mulai' => $minPrice > 0
+                    ? 'Mulai '.$this->calculator->formatRupiah($minPrice).' '.$unitShort
+                    : 'Harga sesuai spesifikasi',
             ];
         })->all();
     }

@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -25,12 +26,18 @@ class ProductController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($validated, $request): void {
+        $imagePath = null;
+        if ($request->hasFile('gambar') && $request->file('gambar') !== null) {
+            $imagePath = $request->file('gambar')->store('products', 'public');
+        }
+
+        DB::transaction(function () use ($validated, $request, $imagePath): void {
             $product = Product::query()->create([
                 'category_id' => (int) $validated['category_id'],
                 'product_name' => trim($validated['nama_produk']),
                 'slug' => $this->uniqueSlug($validated['nama_produk']),
                 'description' => trim($validated['deskripsi']),
+                'image' => $imagePath,
                 'price_type' => $validated['jenis_harga'],
                 'is_active' => $request->boolean('aktif'),
             ]);
@@ -52,11 +59,25 @@ class ProductController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($product, $validated, $request): void {
+        $imagePath = $product->image;
+        if ($request->boolean('hapus_gambar') && $imagePath !== null) {
+            Storage::disk('public')->delete($imagePath);
+            $imagePath = null;
+        }
+
+        if ($request->hasFile('gambar') && $request->file('gambar') !== null) {
+            if ($imagePath !== null) {
+                Storage::disk('public')->delete($imagePath);
+            }
+            $imagePath = $request->file('gambar')->store('products', 'public');
+        }
+
+        DB::transaction(function () use ($product, $validated, $request, $imagePath): void {
             $product->update([
                 'category_id' => (int) $validated['category_id'],
                 'product_name' => trim($validated['nama_produk']),
                 'description' => trim($validated['deskripsi']),
+                'image' => $imagePath,
                 'price_type' => $validated['jenis_harga'],
                 'is_active' => $request->boolean('aktif'),
             ]);

@@ -4,9 +4,9 @@
 ])
 
 @php
-    $assetPath = match ($category) {
-        'Stiker' => 'images/product-stiker.svg',
-        'Suvenir' => 'images/product-suvenir.svg',
+    $assetPath = match (true) {
+        str_contains($category, 'Stiker') => 'images/product-stiker.svg',
+        str_contains($category, 'Suvenir'), str_contains($category, 'Apparel') => 'images/product-suvenir.svg',
         default => 'images/product-banner.svg',
     };
 @endphp

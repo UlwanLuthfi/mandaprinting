@@ -21,7 +21,7 @@ class OrderController extends Controller
 
     public function create(Request $request): View
     {
-        $requestedSlug = (string) $request->query('produk', 'banner-spanduk');
+        $requestedSlug = (string) $request->query('produk', 'x-banner-60x160');
         $product = Product::query()
             ->active()
             ->with(['category', 'variants'])
@@ -151,7 +151,9 @@ class OrderController extends Controller
     {
         $order->load(['product', 'variant']);
 
-        $formattedPrice = $this->calculator->formatRupiah((float) $order->estimated_price);
+        $formattedPrice = (float) $order->estimated_price > 0
+            ? $this->calculator->formatRupiah((float) $order->estimated_price)
+            : 'Menunggu penawaran admin';
         $unitWord = str_replace('per ', '', $order->variant->unit);
         $specLine = $order->product->price_type->isArea()
             ? sprintf(

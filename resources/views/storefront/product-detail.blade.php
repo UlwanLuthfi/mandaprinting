@@ -15,13 +15,6 @@
 
     <section
         x-data="{
-            activeThumb: 0,
-            thumbs: [
-                { label: 'Foto Produk Utama', tag: 'Tampak Utama' },
-                { label: 'Foto 2', tag: 'Detail Bahan' },
-                { label: 'Foto 3', tag: 'Contoh Ukuran' },
-                { label: 'Foto 4', tag: 'Hasil Finishing' },
-            ],
             pricingType: @js($product->price_type->value),
             productSlug: @js($product->slug),
             variations: @js($variationsJson),
@@ -62,8 +55,11 @@
                 }
                 return '';
             },
+            get hasFixedTariff() {
+                return Boolean(this.selectedVariation && Number(this.selectedVariation.tarif) > 0);
+            },
             get totalEstimate() {
-                if (this.validationError !== '' || !this.selectedVariation) {
+                if (this.validationError !== '' || !this.selectedVariation || !this.hasFixedTariff) {
                     return 0;
                 }
                 const qty = Number(this.quantityInput);
@@ -84,6 +80,9 @@
             get breakdownText() {
                 if (this.validationError !== '' || !this.selectedVariation) {
                     return 'Perbaiki isian ukuran atau jumlah di atas.';
+                }
+                if (!this.hasFixedTariff) {
+                    return 'Harga menyesuaikan ukuran, bahan, dan jumlah pesanan.';
                 }
                 const tariffText = this.formatRp(this.selectedVariation.tarif);
                 const qty = Number(this.quantityInput);
@@ -117,48 +116,54 @@
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div class="lg:col-span-6 space-y-4">
-                <div class="relative aspect-[4/3] w-full rounded-xl border-[1.5px] border-dashed border-pink-400 bg-pink-50 overflow-hidden">
-                    <x-product-visual
-                        :category="$product->category->category_name"
-                        :alt="'Pratinjau produk '.$product->product_name"
-                    />
-                    <div class="absolute bottom-3 left-3 rounded-md bg-white/95 border border-border-subtle px-3 py-1.5 text-xs font-semibold text-navy-900">
-                        <span x-text="thumbs[activeThumb].label">Foto Produk Utama</span>
-                        <span class="text-navy-600"> · </span>
-                        <span x-text="thumbs[activeThumb].tag" class="text-pink-500">Tampak Utama</span>
+            <div class="lg:col-span-5 space-y-4">
+                <div class="aspect-[4/3] w-full rounded-xl border-[1.5px] border-dashed border-pink-400 bg-pink-50 overflow-hidden">
+                    @if ($product->image !== null)
+                        <img
+                            src="{{ asset('storage/'.$product->image) }}"
+                            width="480"
+                            height="360"
+                            fetchpriority="high"
+                            alt="{{ $product->product_name }}"
+                            class="w-full h-full object-cover"
+                        />
+                    @else
+                        <x-product-visual
+                            :category="$product->category->category_name"
+                            :alt="'Pratinjau produk '.$product->product_name"
+                        />
+                    @endif
+                </div>
+
+                <div class="rounded-xl border border-border-subtle bg-canvas p-4 space-y-2.5 text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-navy-600 font-medium">Kategori</span>
+                        <span class="font-bold text-navy-900">{{ $product->category->category_name }}</span>
                     </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-3">
-                    <template x-for="(thumb, idx) in thumbs.slice(1)" :key="idx">
-                        <button
-                            type="button"
-                            @click="activeThumb = idx + 1"
-                            :aria-pressed="(activeThumb === idx + 1).toString()"
-                            :class="activeThumb === idx + 1 ? 'border-pink-500 ring-2 ring-pink-500/20 bg-pink-100/50' : 'border-pink-400 bg-white hover:bg-pink-50'"
-                            class="min-h-20 rounded-xl border-[1.5px] border-dashed p-3 flex flex-col items-center justify-center text-center transition-colors"
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-navy-600 font-medium">Sistem Hitung</span>
+                        <span class="font-bold text-navy-900">
+                            {{ $product->price_type->isArea() ? 'Luas (Panjang × Lebar)' : 'Per Satuan / Paket' }}
+                        </span>
+                    </div>
+                    <div class="pt-2 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
+                        <a
+                            href="{{ route('gallery.index', ['kategori' => $product->category->category_name]) }}"
+                            class="text-xs font-semibold text-pink-600 hover:text-pink-700 underline underline-offset-4"
                         >
-                            <span class="text-xs font-bold text-pink-600" x-text="thumb.label"></span>
-                            <span class="text-[11px] text-navy-600 mt-0.5" x-text="thumb.tag"></span>
-                        </button>
-                    </template>
-                </div>
-
-                <div class="flex justify-start">
-                    <button
-                        type="button"
-                        x-show="activeThumb !== 0"
-                        x-cloak
-                        @click="activeThumb = 0"
-                        class="min-h-11 px-3 text-xs font-semibold text-navy-700 hover:text-pink-500 underline underline-offset-4"
-                    >
-                        Kembali ke Foto Produk Utama
-                    </button>
+                            Lihat Contoh di Galeri
+                        </a>
+                        <a
+                            href="{{ route('guide.index') }}"
+                            class="text-xs font-semibold text-navy-700 hover:text-pink-600 underline underline-offset-4"
+                        >
+                            Panduan File Desain
+                        </a>
+                    </div>
                 </div>
             </div>
 
-            <div class="lg:col-span-6 space-y-6">
+            <div class="lg:col-span-7 space-y-6">
                 <div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">
                         {{ $product->product_name }}
@@ -181,8 +186,12 @@
                                 <tr>
                                     <td class="px-4 py-3 font-medium text-navy-900">{{ $variant->variant_name }}</td>
                                     <td class="px-4 py-3 font-semibold text-navy-900 tabular-nums">
-                                        Rp {{ number_format((float) $variant->price, 0, ',', '.') }}
-                                        {{ str_replace('per ', '/', $variant->unit) }}
+                                        @if ((float) $variant->price > 0)
+                                            Rp {{ number_format((float) $variant->price, 0, ',', '.') }}
+                                            {{ str_replace('per ', '/', $variant->unit) }}
+                                        @else
+                                            Sesuai spesifikasi
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -207,7 +216,12 @@
                             >
                                 @foreach ($product->variants as $variant)
                                     <option value="{{ $variant->id }}">
-                                        {{ $variant->variant_name }} (Rp {{ number_format((float) $variant->price, 0, ',', '.') }} {{ str_replace('per ', '/', $variant->unit) }})
+                                        {{ $variant->variant_name }}
+                                        @if ((float) $variant->price > 0)
+                                            (Rp {{ number_format((float) $variant->price, 0, ',', '.') }} {{ str_replace('per ', '/', $variant->unit) }})
+                                        @else
+                                            (Harga sesuai spesifikasi)
+                                        @endif
                                     </option>
                                 @endforeach
                             </select>
@@ -270,9 +284,9 @@
                             <p class="text-xs font-semibold text-navy-700">Estimasi Harga</p>
                             <p
                                 class="mt-1 text-2xl sm:text-3xl font-extrabold text-navy-900 tabular-nums"
-                                x-text="validationError === '' ? formatRp(totalEstimate) : 'Rp -'"
+                                x-text="validationError !== '' ? 'Rp -' : (hasFixedTariff ? formatRp(totalEstimate) : 'Tanya Harga via WhatsApp')"
                             >
-                                Rp {{ number_format($initialEstimate['total'], 0, ',', '.') }}
+                                {{ $initialEstimate['total'] > 0 ? 'Rp '.number_format($initialEstimate['total'], 0, ',', '.') : 'Tanya Harga via WhatsApp' }}
                             </p>
                             <p
                                 class="mt-1 text-xs font-medium text-navy-700 tabular-nums"

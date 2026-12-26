@@ -30,29 +30,18 @@
             <aside class="lg:col-span-6 rounded-xl border border-border-subtle bg-white p-5 sm:p-6">
                 <h2 class="text-base font-bold text-navy-900">Contoh Benar vs Salah</h2>
 
-                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="rounded-xl border-[1.5px] border-dashed border-wa-500 bg-[#F2FBF6] p-2">
-                        <img
-                            src="{{ asset('images/sample-sharp.svg') }}"
-                            width="320"
-                            height="200"
-                            alt="Contoh gambar beresolusi tinggi yang tajam dan layak cetak"
-                            class="w-full h-auto rounded-lg"
-                        />
-                    </div>
-                    <div class="rounded-xl border-[1.5px] border-dashed border-pink-400 bg-pink-50 p-2">
-                        <img
-                            src="{{ asset('images/sample-pixelated.svg') }}"
-                            width="320"
-                            height="200"
-                            alt="Contoh gambar beresolusi rendah yang tampak pecah saat diperbesar"
-                            class="w-full h-auto rounded-lg"
-                        />
-                    </div>
+                <div class="mt-4 overflow-hidden rounded-xl border border-border-subtle bg-pink-50">
+                    <img
+                        src="{{ asset('images/contoh-panduan-benar-salah.jpg') }}"
+                        width="1152"
+                        height="864"
+                        alt="Contoh perbandingan file desain beresolusi rendah yang salah dan file highres atau vector yang benar dari Manda Printing"
+                        class="w-full h-auto block"
+                    />
                 </div>
 
                 <p class="mt-4 text-sm text-navy-600 leading-relaxed">
-                    Gambar beresolusi rendah akan tampak pecah saat diperbesar untuk banner.
+                    Gambar beresolusi rendah akan tampak pecah saat diperbesar untuk cetak maupun sablon.
                 </p>
 
                 <div class="mt-5">

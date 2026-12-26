@@ -26,6 +26,10 @@
             deleteAction: '',
             deleteName: '',
             releaseTrap: null,
+            previewUrl: '',
+            existingImageUrl: '',
+            removeExistingImage: false,
+            imageError: '',
             form: {
                 nama_produk: '',
                 category_id: {{ (int) $defaultCategoryId }},
@@ -33,6 +37,45 @@
                 deskripsi: '',
                 aktif: true,
                 variasi: [{ id: '', nama_variasi: '', tarif: 25000, satuan: 'per m²' }]
+            },
+            resetImageState(existingUrl = '') {
+                if (this.previewUrl && this.previewUrl.startsWith('blob:')) {
+                    URL.revokeObjectURL(this.previewUrl);
+                }
+                this.previewUrl = '';
+                this.existingImageUrl = existingUrl;
+                this.removeExistingImage = false;
+                this.imageError = '';
+                if (this.$refs.imageInput) {
+                    this.$refs.imageInput.value = '';
+                }
+            },
+            onImageSelected(event) {
+                this.imageError = '';
+                const file = event.target.files?.[0];
+                if (!file) {
+                    if (this.previewUrl && this.previewUrl.startsWith('blob:')) {
+                        URL.revokeObjectURL(this.previewUrl);
+                    }
+                    this.previewUrl = '';
+                    return;
+                }
+                const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+                if (!allowed.includes(file.type)) {
+                    this.imageError = 'Format gambar harus JPG, PNG, atau WEBP.';
+                    event.target.value = '';
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    this.imageError = 'Ukuran gambar maksimal 5 MB.';
+                    event.target.value = '';
+                    return;
+                }
+                if (this.previewUrl && this.previewUrl.startsWith('blob:')) {
+                    URL.revokeObjectURL(this.previewUrl);
+                }
+                this.previewUrl = URL.createObjectURL(file);
+                this.removeExistingImage = false;
             },
             openCreate() {
                 this.isEditing = false;
@@ -45,6 +88,7 @@
                     aktif: true,
                     variasi: [{ id: '', nama_variasi: '', tarif: 25000, satuan: 'per m²' }]
                 };
+                this.resetImageState('');
                 this.formOpen = true;
                 this.$nextTick(() => {
                     this.releaseTrap = window.mandaTrapFocus(this.$refs.productModal, () => this.closeModals());
@@ -66,6 +110,7 @@
                         satuan: v.satuan
                     }))
                 };
+                this.resetImageState(product.image_url || '');
                 this.formOpen = true;
                 this.$nextTick(() => {
                     this.releaseTrap = window.mandaTrapFocus(this.$refs.productModal, () => this.closeModals());
@@ -130,6 +175,7 @@
                                         'category_id' => $product->category_id,
                                         'jenis_harga' => $product->price_type->value,
                                         'deskripsi' => $product->description ?? '',
+                                        'image_url' => $product->image !== null ? asset('storage/'.$product->image) : '',
                                         'aktif' => $product->is_active,
                                         'variasi' => $product->variants->map(fn ($v): array => [
                                             'id' => $v->id,
@@ -140,7 +186,27 @@
                                     ];
                                 @endphp
                                 <tr class="hover:bg-canvas/70">
-                                    <td class="px-4 py-3 font-semibold text-navy-900">{{ $product->product_name }}</td>
+                                    <td class="px-4 py-3 font-semibold text-navy-900">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-12 h-9 shrink-0 rounded-md border border-border-subtle bg-pink-50 overflow-hidden">
+                                                @if ($product->image !== null)
+                                                    <img
+                                                        src="{{ asset('storage/'.$product->image) }}"
+                                                        width="48"
+                                                        height="36"
+                                                        alt="{{ $product->product_name }}"
+                                                        class="w-full h-full object-cover"
+                                                    />
+                                                @else
+                                                    <x-product-visual
+                                                        :category="$product->category->category_name"
+                                                        :alt="'Placeholder '.$product->product_name"
+                                                    />
+                                                @endif
+                                            </div>
+                                            <span>{{ $product->product_name }}</span>
+                                        </div>
+                                    </td>
                                     <td class="px-4 py-3 text-navy-700">{{ $product->category->category_name }}</td>
                                     <td class="px-4 py-3 text-navy-700 tabular-nums">
                                         {{ $product->variants->count() }} variasi · mulai Rp {{ number_format($minPrice, 0, ',', '.') }} {{ $unitShort }}
@@ -212,7 +278,7 @@
                     </button>
                 </div>
 
-                <form method="POST" :action="formAction" class="mt-4 space-y-4">
+                <form method="POST" :action="formAction" enctype="multipart/form-data" class="mt-4 space-y-4">
                     @csrf
                     <template x-if="isEditing">
                         <input type="hidden" name="_method" value="PUT">
@@ -278,6 +344,46 @@
                             placeholder="Ringkasan kegunaan dan bahan produk..."
                             class="w-full rounded-lg border border-border-control bg-white px-3 py-2 text-sm text-navy-900"
                         ></textarea>
+                    </div>
+
+                    <div>
+                        <label for="prod-gambar" class="block text-sm font-bold text-navy-900 mb-1.5">Gambar Produk (opsional)</label>
+                        <div class="rounded-xl border border-border-subtle bg-canvas p-3 flex flex-col sm:flex-row sm:items-center gap-3.5">
+                            <div class="w-28 aspect-[4/3] shrink-0 rounded-lg border border-dashed border-pink-400 bg-white overflow-hidden flex items-center justify-center">
+                                <template x-if="previewUrl !== ''">
+                                    <img :src="previewUrl" width="112" height="84" alt="Pratinjau gambar baru" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="previewUrl === '' && existingImageUrl !== '' && !removeExistingImage">
+                                    <img :src="existingImageUrl" width="112" height="84" alt="Gambar produk saat ini" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="previewUrl === '' && (existingImageUrl === '' || removeExistingImage)">
+                                    <span class="px-2 text-center text-[11px] font-medium text-navy-500">Belum ada gambar</span>
+                                </template>
+                            </div>
+
+                            <div class="flex-1 space-y-2">
+                                <input
+                                    x-ref="imageInput"
+                                    id="prod-gambar"
+                                    name="gambar"
+                                    type="file"
+                                    accept=".jpg,.jpeg,.png,.webp"
+                                    @change="onImageSelected($event)"
+                                    class="w-full text-xs text-navy-700 file:mr-3 file:min-h-10 file:rounded-lg file:border file:border-navy-900 file:bg-white file:px-3 file:text-xs file:font-semibold file:text-navy-900 hover:file:bg-surface-tint"
+                                />
+                                <p class="text-xs text-navy-600">Format JPG, PNG, atau WEBP, maksimal 5 MB.</p>
+                                <p x-show="imageError !== ''" x-cloak role="alert" class="text-xs font-semibold text-[#991B1B]" x-text="imageError"></p>
+
+                                <label
+                                    x-show="isEditing && existingImageUrl !== '' && previewUrl === ''"
+                                    x-cloak
+                                    class="inline-flex items-center gap-2 text-xs font-semibold text-[#991B1B]"
+                                >
+                                    <input type="checkbox" name="hapus_gambar" value="1" x-model="removeExistingImage" class="w-4 h-4 accent-[#991B1B]">
+                                    <span>Hapus gambar saat ini (kembali ke placeholder)</span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
 
                     <div>

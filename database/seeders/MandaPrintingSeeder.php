@@ -27,9 +27,11 @@ class MandaPrintingSeeder extends Seeder
         );
 
         $categoriesData = [
-            'Stiker' => 'Berbagai layanan cetak stiker label, vinyl, dan stiker nama sekolah.',
-            'Banner' => 'Spanduk dan banner promosi untuk usaha, sekolah, dan acara.',
-            'Suvenir' => 'Suvenir custom seperti gantungan kunci akrilik dan gelas.',
+            'Banner & Display' => 'X Banner, Rollup Banner, Tripod Banner, Bendera Kain TC Impor, dan Sign Board Akrilik.',
+            'Stiker & Kemasan' => 'Stiker kemasan tahan air, stiker kaca one way, goody bag spunbond, paperbag, kertas nasi, dan kemasan UMKM.',
+            'Suvenir & Merchandise' => 'Mug custom satuan maupun partai, celengan kaleng anak, ID card lanyard, dan plakat kelulusan.',
+            'Apparel & Atribut' => 'Kaos custom cotton combed, kaos wangki, kaos raglan, bet sekolah sablon, dan masker KN95.',
+            'Buku, Undangan & Percetakan' => 'Buku panduan jilid spiral, buku tahunan sekolah, undangan pernikahan, blanko ijazah/sertifikat, nota, dan brosur.',
         ];
 
         $categories = [];
@@ -41,71 +43,277 @@ class MandaPrintingSeeder extends Seeder
         }
 
         $productsSeed = [
+            // Banner & Display
             [
-                'slug' => 'banner-spanduk',
-                'product_name' => 'Banner / Spanduk',
-                'category' => 'Banner',
+                'slug' => 'x-banner-60x160',
+                'product_name' => 'Cetak X Banner 60×160 cm',
+                'category' => 'Banner & Display',
+                'price_type' => PriceType::Unit,
+                'description' => 'X Banner ukuran 60 × 160 cm lengkap dengan tiang penyangga untuk promosi toko, pameran, dan acara.',
+                'variants' => [
+                    ['variant_name' => 'Albatros', 'price' => 115000, 'unit' => 'per pcs'],
+                    ['variant_name' => 'Flexi', 'price' => 190000, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'rollup-banner-60x160',
+                'product_name' => 'Cetak Rollup Banner 60×160 cm',
+                'category' => 'Banner & Display',
+                'price_type' => PriceType::Unit,
+                'description' => 'Rollup banner ukuran 60 × 160 cm praktis digulung dan mudah dibawa untuk acara promosi atau pameran.',
+                'variants' => [
+                    ['variant_name' => 'Flexi', 'price' => 190000, 'unit' => 'per pcs'],
+                    ['variant_name' => 'Albatros', 'price' => 225000, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'tripod-banner-foamboard',
+                'product_name' => 'Tripod Banner Foamboard 5mm 60×80 cm',
+                'category' => 'Banner & Display',
+                'price_type' => PriceType::Unit,
+                'description' => 'Tripod banner kokoh dengan papan foamboard tebal 5 mm ukuran 60 × 80 cm untuk display depan toko atau acara.',
+                'variants' => [
+                    ['variant_name' => 'Foamboard 5 mm (60×80 cm)', 'price' => 265000, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'cetak-bendera-tc-impor',
+                'product_name' => 'Cetak Bendera Bahan Kain TC Impor',
+                'category' => 'Banner & Display',
                 'price_type' => PriceType::Area,
-                'description' => 'Banner cetak untuk promosi, acara sekolah, dan usaha. Tersedia pilihan bahan sesuai kebutuhan.',
+                'description' => 'Cetak bendera organisasi, komunitas, atau acara menggunakan bahan kain TC impor yang ringan dan warna tajam.',
                 'variants' => [
-                    ['variant_name' => 'Flexi 280 gr', 'price' => 25000, 'unit' => 'per m²'],
-                    ['variant_name' => 'Flexi 340 gr', 'price' => 35000, 'unit' => 'per m²'],
-                    ['variant_name' => 'Albatros', 'price' => 45000, 'unit' => 'per m²'],
+                    ['variant_name' => 'Kain TC Impor', 'price' => 0, 'unit' => 'per m²'],
                 ],
             ],
             [
-                'slug' => 'stiker-vinyl',
-                'product_name' => 'Stiker Vinyl',
-                'category' => 'Stiker',
+                'slug' => 'sign-board-akrilik',
+                'product_name' => 'Sign Board Akrilik Ruang Meeting',
+                'category' => 'Banner & Display',
+                'price_type' => PriceType::Unit,
+                'description' => 'Papan penanda ruangan berbahan akrilik rapi dan modern untuk ruang meeting, kantor, maupun sekolah.',
+                'variants' => [
+                    ['variant_name' => 'Akrilik Custom', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+
+            // Stiker & Kemasan
+            [
+                'slug' => 'sablon-goody-bag-spunbond',
+                'product_name' => 'Sablon Goody Bag / Tas Spunbond 30×40×8',
+                'category' => 'Stiker & Kemasan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Sablon tas spunbond ukuran 30 × 40 × 8 cm untuk acara, toko, dan suvenir. Minimal order 100 pcs.',
+                'variants' => [
+                    ['variant_name' => 'Spunbond 30×40×8 (Min. 100 pcs)', 'price' => 7200, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'custom-paperbag-giftbox',
+                'product_name' => 'Custom Paperbag dan Giftbox',
+                'category' => 'Stiker & Kemasan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Pembuatan paperbag dan giftbox custom sesuai ukuran dan desain merek untuk kemasan produk maupun acara.',
+                'variants' => [
+                    ['variant_name' => 'Paperbag Custom', 'price' => 0, 'unit' => 'per pcs'],
+                    ['variant_name' => 'Giftbox Custom', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'cetak-kertas-nasi',
+                'product_name' => 'Cetak Kertas Nasi (Model MCD/KFC)',
+                'category' => 'Stiker & Kemasan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Cetak kertas pembungkus nasi food grade bergaya restoran cepat saji dengan logo usaha Anda.',
+                'variants' => [
+                    ['variant_name' => 'Kertas Nasi Food Grade', 'price' => 0, 'unit' => 'per rim'],
+                ],
+            ],
+            [
+                'slug' => 'stiker-kemasan-tahan-air',
+                'product_name' => 'Cetak Stiker Kemasan Tahan Air',
+                'category' => 'Stiker & Kemasan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Stiker label kemasan berbahan tahan air, cocok untuk produk minuman dingin dan frozen food.',
+                'variants' => [
+                    ['variant_name' => 'Stiker Tahan Air (Frozen & Minuman)', 'price' => 0, 'unit' => 'per lembar'],
+                ],
+            ],
+            [
+                'slug' => 'stiker-one-way-kaca',
+                'product_name' => 'Custom Sticker One Way / Kaca Ruko',
+                'category' => 'Stiker & Kemasan',
                 'price_type' => PriceType::Area,
-                'description' => 'Stiker tahan air berbahan vinyl untuk kemasan usaha, kaca toko, dan kebutuhan promosi luar ruang.',
+                'description' => 'Stiker one way vision untuk kaca ruko, kantor, atau kendaraan agar tampak dari luar namun tetap tembus pandang dari dalam.',
                 'variants' => [
-                    ['variant_name' => 'Vinyl Glossy', 'price' => 35000, 'unit' => 'per m²'],
-                    ['variant_name' => 'Vinyl Doff', 'price' => 40000, 'unit' => 'per m²'],
+                    ['variant_name' => 'Sticker One Way Vision', 'price' => 0, 'unit' => 'per m²'],
                 ],
             ],
             [
-                'slug' => 'stiker-label',
-                'product_name' => 'Stiker Label',
-                'category' => 'Stiker',
+                'slug' => 'kemasan-kotak-fried-chicken',
+                'product_name' => 'Kemasan Kotak Fried Chicken untuk UMKM',
+                'category' => 'Stiker & Kemasan',
                 'price_type' => PriceType::Unit,
-                'description' => 'Stiker label kemasan dicetak rapi per lembar A3+ dengan opsi potong sesuai pola.',
+                'description' => 'Kotak kemasan makanan cetak custom untuk usaha fried chicken dan kuliner UMKM.',
                 'variants' => [
-                    ['variant_name' => 'Kertas Stiker Chromo', 'price' => 15000, 'unit' => 'per lembar'],
-                    ['variant_name' => 'Kertas Stiker Transparan', 'price' => 20000, 'unit' => 'per lembar'],
+                    ['variant_name' => 'Dus Kemasan Fried Chicken', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+
+            // Suvenir & Merchandise
+            [
+                'slug' => 'mug-custom-standard',
+                'product_name' => 'Mug Custom Standard (+ Box)',
+                'category' => 'Suvenir & Merchandise',
+                'price_type' => PriceType::Unit,
+                'description' => 'Mug custom standard sudah termasuk box, bisa pesan satuan, puluhan, atau ratusan (makin banyak makin murah). Bisa dibantu pembuatan desain. Pengiriman luar kota/ekspedisi wajib menambah Ekstra Packaging (Dus Tebal + Bubble Wrap) Rp 3.000.',
+                'variants' => [
+                    ['variant_name' => 'Mug Custom Standard + Box', 'price' => 16000, 'unit' => 'per pcs'],
+                    ['variant_name' => 'Mug + Box + Ekstra Packaging (Dus Tebal & Bubble Wrap)', 'price' => 19000, 'unit' => 'per pcs'],
                 ],
             ],
             [
-                'slug' => 'gantungan-kunci-akrilik',
-                'product_name' => 'Gantungan Kunci Akrilik',
-                'category' => 'Suvenir',
+                'slug' => 'souvenir-celengan-kaleng-anak',
+                'product_name' => 'Souvenir Celengan Kaleng Anak',
+                'category' => 'Suvenir & Merchandise',
                 'price_type' => PriceType::Unit,
-                'description' => 'Suvenir gantungan kunci akrilik dua sisi untuk acara sekolah, komunitas, dan promosi usaha.',
+                'description' => 'Souvenir celengan model kaleng dengan tutup buka di bagian bawah, cocok untuk ulang tahun dan acara anak.',
                 'variants' => [
-                    ['variant_name' => 'Akrilik 3 mm', 'price' => 8000, 'unit' => 'per pcs'],
-                    ['variant_name' => 'Akrilik 5 mm', 'price' => 10000, 'unit' => 'per pcs'],
+                    ['variant_name' => 'Kaleng Tutup Buka Bawah', 'price' => 0, 'unit' => 'per pcs'],
                 ],
             ],
             [
-                'slug' => 'gelas-custom',
-                'product_name' => 'Gelas Custom',
-                'category' => 'Suvenir',
+                'slug' => 'custom-id-card-lanyard',
+                'product_name' => 'Custom ID Card + Holder + Tali Lanyard',
+                'category' => 'Suvenir & Merchandise',
                 'price_type' => PriceType::Unit,
-                'description' => 'Cetak logo, nama, atau ilustrasi pada gelas keramik dan beling untuk hadiah serta suvenir acara.',
+                'description' => 'Paket cetak ID Card lengkap dengan holder dan tali lanyard custom untuk kantor, panitia acara, dan sekolah.',
                 'variants' => [
-                    ['variant_name' => 'Gelas Keramik', 'price' => 30000, 'unit' => 'per pcs'],
-                    ['variant_name' => 'Gelas Beling', 'price' => 35000, 'unit' => 'per pcs'],
+                    ['variant_name' => 'Paket ID Card + Holder + Lanyard', 'price' => 0, 'unit' => 'per pcs'],
                 ],
             ],
             [
-                'slug' => 'stiker-sekolah-tk-sd',
-                'product_name' => 'Stiker Sekolah (TK-SD)',
-                'category' => 'Stiker',
+                'slug' => 'custom-plakat-kelulusan',
+                'product_name' => 'Custom Plakat untuk Kelulusan Sekolah',
+                'category' => 'Suvenir & Merchandise',
                 'price_type' => PriceType::Unit,
-                'description' => 'Stiker nama buku dan perlengkapan anak TK-SD dengan pilihan tema warna dan karakter.',
+                'description' => 'Plakat penghargaan dan kenang-kenangan kelulusan sekolah dengan desain tulisan serta logo khusus.',
                 'variants' => [
-                    ['variant_name' => 'Stiker Kartun', 'price' => 12000, 'unit' => 'per lembar'],
-                    ['variant_name' => 'Stiker Label Nama', 'price' => 14000, 'unit' => 'per lembar'],
+                    ['variant_name' => 'Plakat Kelulusan Custom', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+
+            // Apparel & Atribut
+            [
+                'slug' => 'custom-bet-sekolah',
+                'product_name' => 'Custom Bet Sekolah (Kain Ril + Sablon)',
+                'category' => 'Apparel & Atribut',
+                'price_type' => PriceType::Unit,
+                'description' => 'Bet sekolah bahan kain ril dengan sablon manual: detail lebih tajam untuk ukuran kecil, hasil cetakan awet, dan lebih hemat dibanding bordir.',
+                'variants' => [
+                    ['variant_name' => 'Kain Ril + Sablon Manual', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'custom-masker-kn95-shumu',
+                'product_name' => 'Custom Masker KN95 Shumu',
+                'category' => 'Apparel & Atribut',
+                'price_type' => PriceType::Unit,
+                'description' => 'Cetak logo atau identitas acara pada masker KN95 merek Shumu untuk kebutuhan instansi dan komunitas.',
+                'variants' => [
+                    ['variant_name' => 'Masker KN95 Shumu', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'kaos-combed-24s-pendek',
+                'product_name' => 'Custom Kaos Cotton Combed 24s Lengan Pendek',
+                'category' => 'Apparel & Atribut',
+                'price_type' => PriceType::Unit,
+                'description' => 'Kaos custom bahan Cotton Combed 24s lengan pendek yang nyaman dipakai untuk seragam acara, komunitas, dan usaha.',
+                'variants' => [
+                    ['variant_name' => 'Cotton Combed 24s Lengan Pendek', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'kaos-wangki-combed-20s-panjang',
+                'product_name' => 'Custom Kaos Wangki Cotton Combed 20s Lengan Panjang',
+                'category' => 'Apparel & Atribut',
+                'price_type' => PriceType::Unit,
+                'description' => 'Kaos wangki (kerah) bahan Cotton Combed 20s lengan panjang untuk seragam kerja, sekolah, dan organisasi.',
+                'variants' => [
+                    ['variant_name' => 'Cotton Combed 20s Lengan Panjang', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'kaos-raglan-3-4',
+                'product_name' => 'Custom Kaos Raglan Lengan 3/4',
+                'category' => 'Apparel & Atribut',
+                'price_type' => PriceType::Unit,
+                'description' => 'Kaos raglan lengan 3/4 dengan kombinasi warna lengan dan badan sesuai kebutuhan acara atau kelas.',
+                'variants' => [
+                    ['variant_name' => 'Kaos Raglan Lengan 3/4', 'price' => 0, 'unit' => 'per pcs'],
+                ],
+            ],
+
+            // Buku, Undangan & Percetakan
+            [
+                'slug' => 'buku-panduan-jilid-spiral',
+                'product_name' => 'Desain dan Cetak Buku Panduan + Jilid Spiral',
+                'category' => 'Buku, Undangan & Percetakan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Layanan desain tata letak dan cetak buku panduan, modul pelatihan, atau katalog lengkap dengan jilid spiral.',
+                'variants' => [
+                    ['variant_name' => 'Buku Panduan + Jilid Spiral', 'price' => 0, 'unit' => 'per eks'],
+                ],
+            ],
+            [
+                'slug' => 'buku-tahunan-sekolah',
+                'product_name' => 'Cetak Buku Tahunan Sekolah Premium',
+                'category' => 'Buku, Undangan & Percetakan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Cetak buku tahunan sekolah dengan kualitas cetak tajam, jilid rapi, dan harga terjangkau untuk siswa.',
+                'variants' => [
+                    ['variant_name' => 'Buku Tahunan Sekolah', 'price' => 0, 'unit' => 'per eks'],
+                ],
+            ],
+            [
+                'slug' => 'undangan-pernikahan',
+                'product_name' => 'Undangan Pernikahan (Free Design & Souvenir)',
+                'category' => 'Buku, Undangan & Percetakan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Undangan pernikahan mulai dari Rp 2.000-an, sudah termasuk gratis desain, kartu souvenir, plastik, dan label nama.',
+                'variants' => [
+                    ['variant_name' => 'Paket Undangan Hemat (Free Design, Kartu Souvenir, Plastik, Label)', 'price' => 2000, 'unit' => 'per pcs'],
+                ],
+            ],
+            [
+                'slug' => 'blanko-ijazah-linen-hotprint',
+                'product_name' => 'Custom Blanko Ijazah Sekolah Premium',
+                'category' => 'Buku, Undangan & Percetakan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Blanko ijazah sekolah menggunakan bahan kertas linen bertekstur dengan sentuhan hotprint emas yang resmi dan rapi.',
+                'variants' => [
+                    ['variant_name' => 'Bahan Linen + Hotprint Emas', 'price' => 0, 'unit' => 'per lembar'],
+                ],
+            ],
+            [
+                'slug' => 'custom-kwitansi-faktur-nota',
+                'product_name' => 'Custom Kwitansi / Faktur / Nota',
+                'category' => 'Buku, Undangan & Percetakan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Cetak kwitansi, faktur, dan nota rangkap custom dengan nama serta logo kantor, toko, atau sekolah.',
+                'variants' => [
+                    ['variant_name' => 'Nota / Kwitansi Custom', 'price' => 0, 'unit' => 'per buku'],
+                ],
+            ],
+            [
+                'slug' => 'cetak-brosur-a5',
+                'product_name' => 'Cetak Brosur A5 (Min. 1 Rim / 500 Lbr)',
+                'category' => 'Buku, Undangan & Percetakan',
+                'price_type' => PriceType::Unit,
+                'description' => 'Cetak brosur ukuran A5 untuk promosi usaha dan sekolah. Minimal pemesanan 1 rim (500 lembar).',
+                'variants' => [
+                    ['variant_name' => 'Brosur A5 (1 Rim / 500 Lembar)', 'price' => 375000, 'unit' => 'per rim'],
                 ],
             ],
         ];
@@ -141,21 +349,17 @@ class MandaPrintingSeeder extends Seeder
                     ],
                 );
 
-                $variantsByKey[$item['slug'].'|'.$variantRow['variant_name']] = $variant;
+                $variantsByKey[$item['slug'] . '|' . $variantRow['variant_name']] = $variant;
             }
         }
 
         if (Gallery::query()->count() === 0) {
             $gallerySeed = [
-                ['title' => 'Banner promo toko', 'category' => 'Banner', 'slug' => 'banner-spanduk', 'description' => 'Spanduk promosi ukuran 300 × 100 cm menggunakan bahan Flexi 280 gr finishing mata ayam.'],
-                ['title' => 'Stiker kemasan', 'category' => 'Stiker', 'slug' => 'stiker-label', 'description' => 'Stiker label kemasan UMKM bahan Chromo potong bulat ukuran 5 × 5 cm.'],
-                ['title' => 'Gantungan kunci akrilik', 'category' => 'Suvenir', 'slug' => 'gantungan-kunci-akrilik', 'description' => 'Gantungan kunci akrilik 3 mm cetak dua sisi untuk acara kelulusan sekolah.'],
-                ['title' => 'Spanduk acara sekolah', 'category' => 'Banner', 'slug' => 'banner-spanduk', 'description' => 'Spanduk kegiatan sekolah bahan Flexi 340 gr dengan warna tajam dan tahan cuaca.'],
-                ['title' => 'Gelas custom', 'category' => 'Suvenir', 'slug' => 'gelas-custom', 'description' => 'Gelas keramik cetak penuh warna untuk suvenir acara komunitas dan hadiah.'],
-                ['title' => 'Stiker label nama', 'category' => 'Stiker', 'slug' => 'stiker-sekolah-tk-sd', 'description' => 'Paket stiker label nama anak TK-SD tahan cipratan air untuk buku dan alat tulis.'],
-                ['title' => 'Stiker vinyl logo', 'category' => 'Stiker', 'slug' => 'stiker-vinyl', 'description' => 'Stiker vinyl glossy tahan gores untuk botol minuman dan perlengkapan usaha.'],
-                ['title' => 'Suvenir wisuda', 'category' => 'Suvenir', 'slug' => 'gelas-custom', 'description' => 'Paket suvenir gelas custom dan gantungan kunci akrilik untuk kenang-kenangan wisuda.'],
-                ['title' => 'Banner pameran', 'category' => 'Banner', 'slug' => 'banner-spanduk', 'description' => 'Banner pameran berbahan Albatros dengan hasil cetak halus untuk penggunaan dalam ruang.'],
+                ['title' => 'X Banner Promosi Toko', 'category' => 'Banner & Display', 'slug' => 'x-banner-60x160', 'description' => 'X Banner 60 × 160 cm berbahan Albatros dengan hasil cetak halus untuk display toko.'],
+                ['title' => 'Mug Custom Standard + Box', 'category' => 'Suvenir & Merchandise', 'slug' => 'mug-custom-standard', 'description' => 'Mug custom cetak penuh warna lengkap dengan kemasan box satuan.'],
+                ['title' => 'Sablon Goody Bag Spunbond', 'category' => 'Stiker & Kemasan', 'slug' => 'sablon-goody-bag-spunbond', 'description' => 'Tas spunbond ukuran 30 × 40 × 8 cm dengan sablon logo acara sekolah dan UMKM.'],
+                ['title' => 'Stiker Kemasan Frozen Food', 'category' => 'Stiker & Kemasan', 'slug' => 'stiker-kemasan-tahan-air', 'description' => 'Stiker tahan air untuk kemasan minuman dingin dan produk frozen food.'],
+                ['title' => 'Bet Sekolah Kain Ril + Sablon', 'category' => 'Apparel & Atribut', 'slug' => 'custom-bet-sekolah', 'description' => 'Bet identitas sekolah bahan kain ril dengan sablon manual detail dan awet.'],
             ];
 
             foreach ($gallerySeed as $row) {
@@ -188,14 +392,14 @@ class MandaPrintingSeeder extends Seeder
                     'order_code' => 'MP-20261102-001',
                     'customer_name' => 'Budi Santoso',
                     'whatsapp_number' => '0812-3456-7890',
-                    'slug' => 'banner-spanduk',
-                    'variant' => 'Flexi 280 gr',
-                    'length_cm' => 200,
-                    'width_cm' => 100,
+                    'slug' => 'x-banner-60x160',
+                    'variant' => 'Albatros',
+                    'length_cm' => null,
+                    'width_cm' => null,
                     'quantity' => 2,
-                    'estimated_price' => 100000,
-                    'notes' => 'Mohon dicetak dengan margin 3 mm dan lubang mata ayam di 4 sudut.',
-                    'design_file_original_name' => 'banner-promo.pdf',
+                    'estimated_price' => 230000,
+                    'notes' => 'Siapkan standing X Banner lengkap untuk acara pembukaan toko.',
+                    'design_file_original_name' => 'x-banner-promo.pdf',
                     'status' => OrderStatus::PendingConfirmation,
                     'histories' => [
                         ['old' => null, 'new' => OrderStatus::PendingConfirmation, 'admin_id' => null, 'note' => 'Pesanan masuk melalui formulir website.', 'at' => '2026-11-02 09:15:00'],
@@ -205,14 +409,14 @@ class MandaPrintingSeeder extends Seeder
                     'order_code' => 'MP-20261030-012',
                     'customer_name' => 'Rina A.',
                     'whatsapp_number' => '0813-8821-4402',
-                    'slug' => 'gelas-custom',
-                    'variant' => 'Gelas Keramik',
+                    'slug' => 'mug-custom-standard',
+                    'variant' => 'Mug Custom Standard + Box',
                     'length_cm' => null,
                     'width_cm' => null,
-                    'quantity' => 12,
-                    'estimated_price' => 360000,
-                    'notes' => 'Kemasan dus satuan untuk acara arisan.',
-                    'design_file_original_name' => 'desain-mug-arisan.png',
+                    'quantity' => 25,
+                    'estimated_price' => 400000,
+                    'notes' => 'Mug perpisahan sekolah lengkap dengan box.',
+                    'design_file_original_name' => 'desain-mug-sekolah.png',
                     'status' => OrderStatus::Completed,
                     'histories' => [
                         ['old' => null, 'new' => OrderStatus::PendingConfirmation, 'admin_id' => null, 'note' => 'Pesanan masuk melalui formulir website.', 'at' => '2026-10-30 14:20:00'],
@@ -225,61 +429,44 @@ class MandaPrintingSeeder extends Seeder
                     'order_code' => 'MP-20261031-005',
                     'customer_name' => 'Toko Sinar',
                     'whatsapp_number' => '0857-1122-3344',
-                    'slug' => 'stiker-vinyl',
-                    'variant' => 'Vinyl Glossy',
-                    'length_cm' => 100,
-                    'width_cm' => 100,
-                    'quantity' => 5,
-                    'estimated_price' => 175000,
-                    'notes' => 'Potong sesuai garis luar logo.',
+                    'slug' => 'sablon-goody-bag-spunbond',
+                    'variant' => 'Spunbond 30×40×8 (Min. 100 pcs)',
+                    'length_cm' => null,
+                    'width_cm' => null,
+                    'quantity' => 100,
+                    'estimated_price' => 720000,
+                    'notes' => 'Sablon 1 warna di bagian depan tas.',
                     'design_file_original_name' => 'logo-toko-sinar.cdr',
                     'status' => OrderStatus::Processing,
                     'histories' => [
                         ['old' => null, 'new' => OrderStatus::PendingConfirmation, 'admin_id' => null, 'note' => 'Pesanan masuk melalui formulir website.', 'at' => '2026-10-31 10:05:00'],
-                        ['old' => OrderStatus::PendingConfirmation, 'new' => OrderStatus::Confirmed, 'admin_id' => $admin->id, 'note' => 'File CDR siap cetak.', 'at' => '2026-10-31 10:30:00'],
-                        ['old' => OrderStatus::Confirmed, 'new' => OrderStatus::Processing, 'admin_id' => $admin->id, 'note' => 'Sedang proses cetak dan cutting.', 'at' => '2026-10-31 13:00:00'],
+                        ['old' => OrderStatus::PendingConfirmation, 'new' => OrderStatus::Confirmed, 'admin_id' => $admin->id, 'note' => 'File CDR siap sablon.', 'at' => '2026-10-31 10:30:00'],
+                        ['old' => OrderStatus::Confirmed, 'new' => OrderStatus::Processing, 'admin_id' => $admin->id, 'note' => 'Sedang proses sablon 100 pcs.', 'at' => '2026-10-31 13:00:00'],
                     ],
                 ],
                 [
                     'order_code' => 'MP-20261031-007',
                     'customer_name' => 'SDN 03 Bogor',
                     'whatsapp_number' => '0811-9001-2233',
-                    'slug' => 'stiker-sekolah-tk-sd',
-                    'variant' => 'Stiker Kartun',
+                    'slug' => 'cetak-brosur-a5',
+                    'variant' => 'Brosur A5 (1 Rim / 500 Lembar)',
                     'length_cm' => null,
                     'width_cm' => null,
-                    'quantity' => 20,
-                    'estimated_price' => 240000,
-                    'notes' => 'Nama siswa kelas 1A sesuai daftar terlampir.',
-                    'design_file_original_name' => 'stiker-sdn03.pdf',
+                    'quantity' => 1,
+                    'estimated_price' => 375000,
+                    'notes' => 'Brosur PPDB tahun ajaran baru.',
+                    'design_file_original_name' => 'brosur-ppdb.pdf',
                     'status' => OrderStatus::Confirmed,
                     'histories' => [
                         ['old' => null, 'new' => OrderStatus::PendingConfirmation, 'admin_id' => null, 'note' => 'Pesanan masuk melalui formulir website.', 'at' => '2026-10-31 16:40:00'],
                         ['old' => OrderStatus::PendingConfirmation, 'new' => OrderStatus::Confirmed, 'admin_id' => $admin->id, 'note' => 'Konfirmasi via WhatsApp selesai.', 'at' => '2026-10-31 17:05:00'],
                     ],
                 ],
-                [
-                    'order_code' => 'MP-20261101-001',
-                    'customer_name' => 'Budi Santoso',
-                    'whatsapp_number' => '0812-3456-7890',
-                    'slug' => 'banner-spanduk',
-                    'variant' => 'Flexi 280 gr',
-                    'length_cm' => 200,
-                    'width_cm' => 100,
-                    'quantity' => 2,
-                    'estimated_price' => 100000,
-                    'notes' => 'Spanduk pembukaan gerai cabang.',
-                    'design_file_original_name' => 'banner-gerai.pdf',
-                    'status' => OrderStatus::PendingConfirmation,
-                    'histories' => [
-                        ['old' => null, 'new' => OrderStatus::PendingConfirmation, 'admin_id' => null, 'note' => 'Pesanan masuk melalui formulir website.', 'at' => '2026-11-01 08:30:00'],
-                    ],
-                ],
             ];
 
             foreach ($ordersSeed as $row) {
                 $product = $productsBySlug[$row['slug']];
-                $variant = $variantsByKey[$row['slug'].'|'.$row['variant']];
+                $variant = $variantsByKey[$row['slug'] . '|' . $row['variant']];
 
                 $order = Order::query()->create([
                     'order_code' => $row['order_code'],

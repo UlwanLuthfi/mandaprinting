@@ -51,10 +51,20 @@
             @foreach ($products as $product)
                 <article class="bg-white border border-border-subtle rounded-xl p-5 flex flex-col transition-shadow hover:shadow-md">
                     <div class="aspect-[16/10] w-full rounded-lg border-[1.5px] border-dashed border-pink-400 bg-pink-50 overflow-hidden">
-                        <x-product-visual
-                            :category="$product['kategori']"
-                            :alt="'Ilustrasi placeholder untuk '.$product['nama_produk']"
-                        />
+                        @if (!empty($product['image']))
+                            <img
+                                src="{{ asset('storage/'.$product['image']) }}"
+                                width="480"
+                                height="300"
+                                alt="{{ $product['nama_produk'] }}"
+                                class="w-full h-full object-cover"
+                            />
+                        @else
+                            <x-product-visual
+                                :category="$product['kategori']"
+                                :alt="'Ilustrasi placeholder untuk '.$product['nama_produk']"
+                            />
+                        @endif
                     </div>
 
                     <div class="mt-4 flex-1 flex flex-col">
@@ -70,7 +80,7 @@
                         </p>
 
                         <p class="mt-3 text-base font-extrabold text-pink-500 tabular-nums">
-                            Mulai {{ $product['harga_mulai'] }}
+                            {{ $product['harga_mulai'] }}
                         </p>
 
                         <div class="mt-4 pt-1">

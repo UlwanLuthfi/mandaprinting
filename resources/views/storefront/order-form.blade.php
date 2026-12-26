@@ -28,7 +28,7 @@
                         @endif
                         Jumlah: <span class="font-bold">{{ $quantity }} {{ $unitWord }}</span>
                         <span aria-hidden="true" class="mx-1.5 text-navy-600">|</span>
-                        Estimasi: <span class="font-extrabold text-navy-900">{{ $formattedTotal }}</span>
+                        Estimasi: <span class="font-extrabold text-navy-900">{{ (float) $variant->price > 0 ? $formattedTotal : 'Menunggu penawaran admin' }}</span>
                     </p>
                 </div>
                 <a
