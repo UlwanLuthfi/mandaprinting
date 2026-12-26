@@ -52,16 +52,44 @@
         @endif
 
         <form
+            x-ref="orderForm"
             method="POST"
             action="{{ route('orders.store') }}"
             enctype="multipart/form-data"
             novalidate
             x-data="{
                 submitting: false,
+                confirmOpen: false,
+                releaseTrap: null,
+                customerName: @js(old('nama_pelanggan', '')),
+                whatsappNumber: @js(old('no_whatsapp', '')),
+                notesText: @js(old('catatan', '')),
                 dragging: false,
                 fileName: '',
                 fileSizeLabel: '',
                 fileError: '',
+                openConfirm() {
+                    if (!this.$refs.orderForm.checkValidity()) {
+                        this.submitting = true;
+                        this.$refs.orderForm.submit();
+                        return;
+                    }
+                    this.confirmOpen = true;
+                    this.$nextTick(() => {
+                        this.releaseTrap = window.mandaTrapFocus(this.$refs.confirmModal, () => this.closeConfirm());
+                    });
+                },
+                closeConfirm() {
+                    this.confirmOpen = false;
+                    if (this.releaseTrap) {
+                        this.releaseTrap();
+                        this.releaseTrap = null;
+                    }
+                },
+                submitOrder() {
+                    this.submitting = true;
+                    this.$refs.orderForm.submit();
+                },
                 validateFile(file) {
                     this.fileError = '';
                     if (!file) {
@@ -108,6 +136,7 @@
                     this.validateFile(files[0]);
                 }
             }"
+            @keydown.escape.window="if (confirmOpen) closeConfirm()"
             @submit="submitting = true"
             class="mt-6 rounded-xl border border-border-subtle bg-white p-5 sm:p-7 space-y-5"
         >
@@ -131,7 +160,7 @@
                         type="text"
                         autocomplete="name"
                         required
-                        value="{{ old('nama_pelanggan') }}"
+                        x-model="customerName"
                         placeholder="Masukkan nama lengkap Anda"
                         @error('nama_pelanggan') aria-invalid="true" aria-describedby="nama_pelanggan_error" @enderror
                         class="w-full min-h-11 rounded-lg border px-3.5 text-sm text-navy-900 placeholder:text-navy-500 {{ $errors->has('nama_pelanggan') ? 'border-[#991B1B] bg-[#FEE2E2]/30' : 'border-border-control bg-white' }}"
@@ -151,7 +180,7 @@
                         type="tel"
                         autocomplete="tel"
                         required
-                        value="{{ old('no_whatsapp') }}"
+                        x-model="whatsappNumber"
                         placeholder="Contoh: 0812-3456-7890"
                         @error('no_whatsapp') aria-invalid="true" aria-describedby="no_whatsapp_error" @enderror
                         class="w-full min-h-11 rounded-lg border px-3.5 text-sm text-navy-900 placeholder:text-navy-500 tabular-nums {{ $errors->has('no_whatsapp') ? 'border-[#991B1B] bg-[#FEE2E2]/30' : 'border-border-control bg-white' }}"
@@ -170,9 +199,10 @@
                     id="catatan"
                     name="catatan"
                     rows="3"
+                    x-model="notesText"
                     placeholder="Contoh: Mohon dicetak dengan margin 3 mm dan lubang mata ayam di 4 sudut..."
                     class="w-full rounded-lg border border-border-control bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-navy-500"
-                >{{ old('catatan') }}</textarea>
+                ></textarea>
             </div>
 
             <div>
@@ -237,7 +267,8 @@
 
             <div class="pt-2 flex flex-wrap items-center gap-3">
                 <button
-                    type="submit"
+                    type="button"
+                    @click="openConfirm()"
                     :disabled="submitting"
                     class="min-h-11 px-6 inline-flex items-center justify-center rounded-lg bg-pink-500 hover:bg-pink-600 active:bg-pink-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors"
                 >
@@ -251,6 +282,81 @@
                 >
                     Kembali
                 </a>
+            </div>
+
+            <!-- Confirmation Modal -->
+            <div
+                x-show="confirmOpen"
+                x-cloak
+                class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="order-confirm-title"
+            >
+                <div @click="closeConfirm()" class="fixed inset-0 bg-navy-950/60" aria-hidden="true"></div>
+
+                <div
+                    x-ref="confirmModal"
+                    class="relative z-10 max-w-lg w-full rounded-2xl bg-white border border-border-subtle shadow-xl p-6"
+                >
+                    <h2 id="order-confirm-title" class="text-lg font-extrabold text-navy-900">
+                        Konfirmasi Pengiriman Pesanan
+                    </h2>
+                    <p class="mt-1.5 text-sm text-navy-600">
+                        Pastikan data pemesan dan spesifikasi cetak di bawah ini sudah benar sebelum dikirim.
+                    </p>
+
+                    <dl class="mt-4 rounded-xl border border-border-subtle bg-canvas p-4 space-y-2 text-sm">
+                        <div class="flex flex-wrap justify-between gap-2">
+                            <dt class="font-semibold text-navy-600">Nama Lengkap</dt>
+                            <dd class="font-bold text-navy-900" x-text="customerName"></dd>
+                        </div>
+                        <div class="flex flex-wrap justify-between gap-2">
+                            <dt class="font-semibold text-navy-600">No. WhatsApp</dt>
+                            <dd class="font-bold text-navy-900 tabular-nums" x-text="whatsappNumber"></dd>
+                        </div>
+                        <div class="flex flex-wrap justify-between gap-2">
+                            <dt class="font-semibold text-navy-600">Produk</dt>
+                            <dd class="font-bold text-navy-900">{{ $product->product_name }} ({{ $variant->variant_name }})</dd>
+                        </div>
+                        <div class="flex flex-wrap justify-between gap-2 tabular-nums">
+                            <dt class="font-semibold text-navy-600">Spesifikasi</dt>
+                            <dd class="font-bold text-navy-900">
+                                @if ($product->price_type->isArea())
+                                    {{ $lengthCm }} × {{ $widthCm }} cm ·
+                                @endif
+                                {{ $quantity }} {{ $unitWord }}
+                            </dd>
+                        </div>
+                        <div class="flex flex-wrap justify-between gap-2 tabular-nums">
+                            <dt class="font-semibold text-navy-600">Estimasi Harga</dt>
+                            <dd class="font-extrabold text-pink-600">{{ $formattedTotal }}</dd>
+                        </div>
+                        <div class="flex flex-wrap justify-between gap-2">
+                            <dt class="font-semibold text-navy-600">File Desain</dt>
+                            <dd class="font-medium text-navy-900" x-text="fileName !== '' ? fileName : 'Tidak ada file diunggah'"></dd>
+                        </div>
+                    </dl>
+
+                    <div class="mt-5 flex flex-wrap justify-end gap-2.5">
+                        <button
+                            type="button"
+                            @click="closeConfirm()"
+                            class="min-h-11 px-4 rounded-lg border border-navy-900 bg-white hover:bg-surface-tint text-sm font-semibold text-navy-900"
+                        >
+                            Periksa Lagi
+                        </button>
+                        <button
+                            type="button"
+                            @click="submitOrder()"
+                            :disabled="submitting"
+                            class="min-h-11 px-5 rounded-lg bg-pink-500 hover:bg-pink-600 disabled:opacity-60 text-white text-sm font-semibold"
+                        >
+                            <span x-show="!submitting">Ya, Kirim Pesanan</span>
+                            <span x-show="submitting" x-cloak>Mengirim...</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </form>
     </section>

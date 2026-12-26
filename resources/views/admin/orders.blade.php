@@ -161,43 +161,134 @@
                     </a>
                 </div>
 
-                <form
-                    method="POST"
-                    action="{{ route('admin.orders.status', $selectedOrder->order_code) }}"
-                    class="mt-5 pt-5 border-t border-border-subtle space-y-3"
+                <div
+                    x-data="{
+                        currentStatus: @js($selectedOrder->status->value),
+                        selectedStatus: @js($selectedOrder->status->value),
+                        statusNote: '',
+                        confirmStatusOpen: false,
+                        submittingStatus: false,
+                        releaseStatusTrap: null,
+                        openStatusConfirm() {
+                            this.confirmStatusOpen = true;
+                            this.$nextTick(() => {
+                                this.releaseStatusTrap = window.mandaTrapFocus(this.$refs.statusConfirmModal, () => this.closeStatusConfirm());
+                            });
+                        },
+                        closeStatusConfirm() {
+                            this.confirmStatusOpen = false;
+                            if (this.releaseStatusTrap) {
+                                this.releaseStatusTrap();
+                                this.releaseStatusTrap = null;
+                            }
+                        },
+                        submitStatusForm() {
+                            this.submittingStatus = true;
+                            this.$refs.statusForm.submit();
+                        }
+                    }"
+                    @keydown.escape.window="if (confirmStatusOpen) closeStatusConfirm()"
                 >
-                    @csrf
-                    <input type="hidden" name="filter_status" value="{{ $statusFilter }}">
-
-                    <div>
-                        <label for="status_baru" class="block text-sm font-bold text-navy-900 mb-1.5">
-                            Ubah Status
-                        </label>
-                        <select
-                            id="status_baru"
-                            name="status_baru"
-                            class="w-full min-h-11 rounded-lg border border-border-control bg-white px-3 text-sm text-navy-900 font-medium"
-                        >
-                            @foreach ($statuses as $statusOption)
-                                <option value="{{ $statusOption }}" @selected($selectedOrder->status->value === $statusOption)>
-                                    {{ $statusOption }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @if (count($allowedTransitions) === 0)
-                            <p class="mt-1.5 text-xs text-navy-600">
-                                Status {{ $selectedOrder->status->value }} merupakan status akhir dan tidak dapat dikembalikan ke status sebelumnya.
-                            </p>
-                        @endif
-                    </div>
-
-                    <button
-                        type="submit"
-                        class="w-full min-h-11 px-4 rounded-lg bg-pink-500 hover:bg-pink-600 text-white text-sm font-semibold transition-colors"
+                    <form
+                        x-ref="statusForm"
+                        method="POST"
+                        action="{{ route('admin.orders.status', $selectedOrder->order_code) }}"
+                        class="mt-5 pt-5 border-t border-border-subtle space-y-3"
                     >
-                        Simpan Status
-                    </button>
-                </form>
+                        @csrf
+                        <input type="hidden" name="filter_status" value="{{ $statusFilter }}">
+                        <input type="hidden" name="catatan_status" :value="statusNote">
+
+                        <div>
+                            <label for="status_baru" class="block text-sm font-bold text-navy-900 mb-1.5">
+                                Ubah Status
+                            </label>
+                            <select
+                                id="status_baru"
+                                name="status_baru"
+                                x-model="selectedStatus"
+                                class="w-full min-h-11 rounded-lg border border-border-control bg-white px-3 text-sm text-navy-900 font-medium"
+                            >
+                                @foreach ($statuses as $statusOption)
+                                    <option value="{{ $statusOption }}" @selected($selectedOrder->status->value === $statusOption)>
+                                        {{ $statusOption }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @if (count($allowedTransitions) === 0)
+                                <p class="mt-1.5 text-xs text-navy-600">
+                                    Status {{ $selectedOrder->status->value }} merupakan status akhir dan tidak dapat dikembalikan ke status sebelumnya.
+                                </p>
+                            @endif
+                        </div>
+
+                        <button
+                            type="button"
+                            @click="openStatusConfirm()"
+                            class="w-full min-h-11 px-4 rounded-lg bg-pink-500 hover:bg-pink-600 text-white text-sm font-semibold transition-colors"
+                        >
+                            Simpan Status
+                        </button>
+                    </form>
+
+                    <!-- Status Change Confirmation Modal -->
+                    <div
+                        x-show="confirmStatusOpen"
+                        x-cloak
+                        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="status-confirm-title"
+                    >
+                        <div @click="closeStatusConfirm()" class="fixed inset-0 bg-navy-950/60" aria-hidden="true"></div>
+
+                        <div
+                            x-ref="statusConfirmModal"
+                            class="relative z-10 max-w-md w-full rounded-2xl bg-white border border-border-subtle shadow-xl p-6"
+                        >
+                            <h3 id="status-confirm-title" class="text-lg font-extrabold text-navy-900">
+                                Konfirmasi Perubahan Status
+                            </h3>
+                            <p class="mt-2 text-sm text-navy-600">
+                                Status pesanan <span class="font-mono font-bold text-navy-900">{{ $selectedOrder->order_code }}</span> akan diubah dari
+                                <span class="font-bold text-navy-900" x-text="currentStatus"></span> menjadi
+                                <span class="font-bold text-pink-600" x-text="selectedStatus"></span>.
+                            </p>
+
+                            <div class="mt-4">
+                                <label for="catatan-status-modal" class="block text-xs font-bold text-navy-900 mb-1">
+                                    Catatan Perubahan (opsional)
+                                </label>
+                                <textarea
+                                    id="catatan-status-modal"
+                                    rows="2"
+                                    x-model="statusNote"
+                                    placeholder="Misal: Pembayaran DP diterima, lanjut proses cetak..."
+                                    class="w-full rounded-lg border border-border-control bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-navy-500"
+                                ></textarea>
+                            </div>
+
+                            <div class="mt-5 flex flex-wrap justify-end gap-2.5">
+                                <button
+                                    type="button"
+                                    @click="closeStatusConfirm()"
+                                    class="min-h-11 px-4 rounded-lg border border-navy-900 bg-white hover:bg-surface-tint text-sm font-semibold text-navy-900"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="submitStatusForm()"
+                                    :disabled="submittingStatus"
+                                    class="min-h-11 px-5 rounded-lg bg-pink-500 hover:bg-pink-600 disabled:opacity-60 text-white text-sm font-semibold"
+                                >
+                                    <span x-show="!submittingStatus">Ya, Simpan Status</span>
+                                    <span x-show="submittingStatus" x-cloak>Menyimpan...</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="mt-5 pt-5 border-t border-border-subtle">
                     <h3 class="text-sm font-bold text-navy-900 mb-3">Riwayat Status</h3>

@@ -219,11 +219,13 @@ test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan d
 
     $this->post(route('admin.orders.status', 'MP-20261102-001'), [
         'status_baru' => 'Dikonfirmasi',
+        'catatan_status' => 'Pembayaran DP diterima via transfer.',
     ])->assertRedirect();
 
     $this->get(route('admin.orders.index', ['kode' => 'MP-20261102-001']))
         ->assertOk()
-        ->assertSee('Status diperbarui dari Menunggu Konfirmasi ke Dikonfirmasi.');
+        ->assertSee('Konfirmasi Perubahan Status')
+        ->assertSee('Pembayaran DP diterima via transfer.');
 
     $this->post(route('admin.orders.status', 'MP-20261030-012'), [
         'status_baru' => 'Menunggu Konfirmasi',
