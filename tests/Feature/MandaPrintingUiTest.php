@@ -121,6 +121,7 @@ test('pelanggan dapat mengirim pesanan ke database beserta unggahan file desain 
         ->assertSee('Konfirmasi via WhatsApp');
 
     $savedOrder = Order::query()->where('customer_name', 'Siti Aminah')->firstOrFail();
+    expect($savedOrder->order_code)->toMatch('/^MP-\d{8}-\d{3}$/');
     expect($savedOrder->estimated_price)->toBe('32000.00');
     expect($savedOrder->design_file_original_name)->toBe('desain-mug.pdf');
     expect($savedOrder->status)->toBe(OrderStatus::PendingConfirmation);
@@ -137,15 +138,21 @@ test('autentikasi admin dengan guard admins melindungi panel pengelolaan', funct
     $this->get(route('admin.orders.index'))->assertRedirect(route('admin.login'));
     $this->get(route('admin.products.index'))->assertRedirect(route('admin.login'));
 
+    // Invalid password (UT-09)
     $this->post(route('admin.login.store'), [
         'username' => 'admin',
         'password' => 'salah',
-    ])->assertSessionHasErrors(['username']);
+    ])->assertSessionHasErrors(['username' => 'Username atau password salah.']);
 
+    $this->assertGuest('admin');
+
+    // Valid admin login (UT-08)
     $this->post(route('admin.login.store'), [
         'username' => 'admin',
         'password' => 'mandaprinting123',
     ])->assertRedirect(route('admin.dashboard'));
+
+    $this->assertAuthenticated('admin');
 
     $this->get(route('admin.dashboard'))
         ->assertOk()
@@ -163,6 +170,11 @@ test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan d
     // Update tariff UT-14
     $this->patch(route('admin.tariffs.update', $xBannerVariant), ['tarif' => 125000])
         ->assertRedirect(route('admin.tariffs.index'));
+
+    $this->assertDatabaseHas('product_variants', [
+        'id' => $xBannerVariant->id,
+        'price' => 125000,
+    ]);
 
     $this->get(route('products.show', 'x-banner-60x160'))
         ->assertOk()
@@ -187,6 +199,8 @@ test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan d
         'deskripsi' => 'Tes',
         'variasi' => [['nama_variasi' => 'Flexi', 'tarif' => 25000, 'satuan' => 'per m²']],
     ])->assertSessionHasErrors(['nama_produk']);
+
+    $this->assertDatabaseMissing('products', ['description' => 'Tes']);
 
     $this->post(route('admin.products.store'), [
         'nama_produk' => 'Spanduk Promosi Custom',
@@ -244,10 +258,23 @@ test('admin dapat mengelola produk, tarif, galeri, panduan, dan status pesanan d
         ->assertSee('MP-20261031-005')
         ->assertDontSee('MP-20261030-012');
 
+    $orderUt22 = Order::query()->where('order_code', 'MP-20261102-001')->firstOrFail();
     $this->post(route('admin.orders.status', 'MP-20261102-001'), [
         'status_baru' => 'Dikonfirmasi',
         'catatan_status' => 'Pembayaran DP diterima via transfer.',
     ])->assertRedirect();
+
+    $this->assertDatabaseHas('orders', [
+        'id' => $orderUt22->id,
+        'status' => OrderStatus::Confirmed->value,
+    ]);
+
+    $this->assertDatabaseHas('order_status_histories', [
+        'order_id' => $orderUt22->id,
+        'old_status' => OrderStatus::PendingConfirmation->value,
+        'new_status' => OrderStatus::Confirmed->value,
+        'note' => 'Pembayaran DP diterima via transfer.',
+    ]);
 
     $this->get(route('admin.orders.index', ['kode' => 'MP-20261102-001']))
         ->assertOk()

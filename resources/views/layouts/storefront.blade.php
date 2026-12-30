@@ -103,13 +103,6 @@
                 >
                     WhatsApp: 0821-1174-1701
                 </a>
-                <span aria-hidden="true" class="text-[#C7CEE8]">·</span>
-                <a
-                    href="{{ route('admin.login') }}"
-                    class="min-h-11 inline-flex items-center text-[#C7CEE8] hover:text-white underline underline-offset-4"
-                >
-                    Admin
-                </a>
             </div>
         </div>
     </footer>

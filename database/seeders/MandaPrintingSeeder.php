@@ -349,7 +349,7 @@ class MandaPrintingSeeder extends Seeder
                     ],
                 );
 
-                $variantsByKey[$item['slug'] . '|' . $variantRow['variant_name']] = $variant;
+                $variantsByKey[$item['slug'].'|'.$variantRow['variant_name']] = $variant;
             }
         }
 
@@ -466,7 +466,7 @@ class MandaPrintingSeeder extends Seeder
 
             foreach ($ordersSeed as $row) {
                 $product = $productsBySlug[$row['slug']];
-                $variant = $variantsByKey[$row['slug'] . '|' . $row['variant']];
+                $variant = $variantsByKey[$row['slug'].'|'.$row['variant']];
 
                 $order = Order::query()->create([
                     'order_code' => $row['order_code'],

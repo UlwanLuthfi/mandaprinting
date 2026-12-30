@@ -31,7 +31,7 @@ test('hitung estimasi harga berbasis satuan bekerja akurat', function () {
     expect($result['breakdown'])->toBe('Rp 15.000 × 4 lembar');
 });
 
-test('menolak panjang nol atau negatif dan jumlah di bawah satu', function () {
+test('menolak panjang nol atau negatif dan jumlah di bawah satu (UT-05, UT-06)', function () {
     $calculator = new PriceCalculator;
 
     expect(fn () => $calculator->calculate(25000, 1, 0, 100, 'luas'))
@@ -39,4 +39,17 @@ test('menolak panjang nol atau negatif dan jumlah di bawah satu', function () {
 
     expect(fn () => $calculator->calculate(25000, 0, 200, 100, 'luas'))
         ->toThrow(InvalidArgumentException::class, 'Jumlah minimal 1.');
+
+    expect(fn () => $calculator->calculate(25000, -1, 200, 100, 'luas'))
+        ->toThrow(InvalidArgumentException::class, 'Jumlah minimal 1.');
+});
+
+test('menolak panjang atau lebar non-angka (UT-07)', function () {
+    $calculator = new PriceCalculator;
+
+    expect(fn () => $calculator->calculate(25000, 1, 'abc', 100, 'luas'))
+        ->toThrow(InvalidArgumentException::class, 'Masukan panjang harus berupa angka.');
+
+    expect(fn () => $calculator->calculate(25000, 1, 200, 'abc', 'luas'))
+        ->toThrow(InvalidArgumentException::class, 'Masukan lebar harus berupa angka.');
 });

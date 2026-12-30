@@ -24,8 +24,8 @@ class PriceCalculator
     public function calculate(
         int|float $tariff,
         int $quantity,
-        ?float $lengthCm = null,
-        ?float $widthCm = null,
+        int|float|string|null $lengthCm = null,
+        int|float|string|null $widthCm = null,
         PriceType|string $pricingType = PriceType::Area,
         string $unit = 'per m²',
     ): array {
@@ -42,16 +42,36 @@ class PriceCalculator
             : in_array($pricingType, ['area', 'luas'], true);
 
         if ($isArea) {
-            if ($lengthCm === null || $lengthCm <= 0) {
+            if ($lengthCm === null) {
                 throw new InvalidArgumentException('Panjang harus lebih dari 0 cm.');
             }
 
-            if ($widthCm === null || $widthCm <= 0) {
+            if (! is_numeric($lengthCm)) {
+                throw new InvalidArgumentException('Masukan panjang harus berupa angka.');
+            }
+
+            $lengthValue = (float) $lengthCm;
+
+            if ($lengthValue <= 0) {
+                throw new InvalidArgumentException('Panjang harus lebih dari 0 cm.');
+            }
+
+            if ($widthCm === null) {
                 throw new InvalidArgumentException('Lebar harus lebih dari 0 cm.');
             }
 
-            $lengthM = $this->convertCmToMeters($lengthCm);
-            $widthM = $this->convertCmToMeters($widthCm);
+            if (! is_numeric($widthCm)) {
+                throw new InvalidArgumentException('Masukan lebar harus berupa angka.');
+            }
+
+            $widthValue = (float) $widthCm;
+
+            if ($widthValue <= 0) {
+                throw new InvalidArgumentException('Lebar harus lebih dari 0 cm.');
+            }
+
+            $lengthM = $this->convertCmToMeters($lengthValue);
+            $widthM = $this->convertCmToMeters($widthValue);
             $areaM2 = $lengthM * $widthM;
             $total = (int) round($areaM2 * $tariff * $quantity);
 
